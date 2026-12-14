@@ -71,7 +71,7 @@ export default function PlanSection({
       <div className="card p-4 mb-3 flex items-center gap-4">
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-          style={{ background: "rgba(217,45,32,0.08)" }}
+          style={{ background: "rgba(200,50,30,0.09)" }}
         >
           <CreditCard size={22} style={{ color: "var(--color-chili)" }} strokeWidth={2} />
         </div>

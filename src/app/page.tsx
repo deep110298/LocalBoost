@@ -1,284 +1,339 @@
 import Link from "next/link";
-import { Reveal } from "@/components/reveal";
-import { LandingNav } from "@/components/landing-nav";
-import { WalletCard } from "@/components/wallet-card";
-import {
-  ArrowRight,
-  Check,
-  QrCode,
-  ScanLine,
-  Bell,
-  Smartphone,
-  BarChart3,
-  Star,
-  Printer,
-  Gift,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, Plus } from "lucide-react";
+import { Logo } from "@/components/logo";
+import { PaperPunchCard, RubberStamp, SignupReceipt, StamperPhone, WalletPhone } from "@/components/landing/art";
 
-const marqueeItems = [
-  "No app to download",
-  "No signup forms",
-  "Apple Wallet in seconds",
-  "Lock-screen offers",
-  "Staff stamper on any phone",
-  "Printed QR stand included",
-  "See who comes back",
+const ledger: [string, string, string][] = [
+  ["Where it lives", "A wallet that gets cleaned out", "Apple Wallet, next to their credit cards"],
+  ["Lost card", "Start over at zero", "Re-add it in one tap, stamps kept"],
+  ["Fake stamps", "Anyone with a pen", "Only your staff can stamp"],
+  ["Telling regulars about a deal", "A sign they might read", "A note on their lock screen"],
+  ["Knowing if it works", "You guess", "Members, visits and who came back"],
+  ["Google reviews", "Nothing", "Your review link on every card"],
 ];
 
-const steps = [
+const faqGroups: { label: string; items: [string, string][] }[] = [
   {
-    n: "01",
-    icon: QrCode,
-    title: "Customer scans the stand",
-    desc: "A QR stand sits by your register. Customers point their camera at it while they wait.",
-  },
-  {
-    n: "02",
-    icon: Smartphone,
-    title: "Card lands in their Wallet",
-    desc: "They type a first name and tap Add to Apple Wallet. About ten seconds, start to finish.",
-  },
-  {
-    n: "03",
-    icon: ScanLine,
-    title: "Stamp at every visit",
-    desc: "Your cashier scans the card with the shop's phone. The stamp shows up on their card instantly.",
-  },
-];
-
-const features = [
-  { icon: Smartphone, title: "Lives in Apple Wallet", desc: "Right next to their credit cards. No app, no account, no password to forget." },
-  { icon: Bell, title: "Lock-screen offers", desc: "Change your offer and every member sees it on their lock screen. No texting fees." },
-  { icon: ScanLine, title: "Stamper on any phone", desc: "Open the stamper page, scan, tap Add stamp. No new hardware, no POS changes." },
-  { icon: Star, title: "More Google reviews", desc: "Your review link sits on the back of every card your regulars carry." },
-  { icon: BarChart3, title: "See who comes back", desc: "Members, visits, rewards and your repeat rate, on one simple screen." },
-  { icon: Printer, title: "We set it up for you", desc: "We design your card, print your stand and show your team how it works." },
-];
-
-const plans = [
-  {
-    name: "Local",
-    price: 39,
-    tagline: "For one shop",
-    features: [
-      "Apple Wallet loyalty card",
-      "Unlimited members and stamps",
-      "Staff stamper on any phone",
-      "Lock-screen offers",
-      "Printed QR stand",
-      "Monthly results",
+    label: "Getting set up",
+    items: [
+      [
+        "How long does setup take?",
+        "One visit, about 15 minutes. We design the card with you, put the QR stand by your register and show your staff the stamper. Your first customer can join the same day.",
+      ],
+      [
+        "Do I need new hardware or a new POS?",
+        "No. You need the QR stand we bring and any phone or tablet with a camera for stamping. Nothing plugs into your register or your POS.",
+      ],
+      [
+        "How do my staff add a stamp?",
+        "They open the stamper on the shop phone, point it at the QR on the customer's card and tap Add stamp. If a customer's battery is dead, staff can find them by first name instead.",
+      ],
+      [
+        "Can I change the reward or the design later?",
+        "Anytime, from your dashboard. Every card already sitting in a customer's Wallet updates by itself.",
+      ],
     ],
-    highlight: true,
   },
   {
-    name: "Local Plus",
-    price: 69,
-    tagline: "Up to 3 locations",
-    features: ["Everything in Local", "Up to 3 locations", "Unlimited offers", "Priority setup help"],
+    label: "Your customers",
+    items: [
+      [
+        "Do customers have to download an app?",
+        "No. The card goes into Apple Wallet, which is already on every iPhone. Android customers get a web version of the card they can save to their home screen.",
+      ],
+      [
+        "What do they have to fill in?",
+        "Just a first name, so your staff can find them. You can switch that off too, and then joining takes a single tap.",
+      ],
+      [
+        "What if they delete the card or get a new phone?",
+        "Their stamps are saved on our side, not on the phone. The back of every card has a link to add it again, with the stamps still on it.",
+      ],
+      [
+        "Can people stamp their own cards?",
+        "No. The QR at your register only signs people up. Stamps can only be added by your staff, signed in to your account. A full card has to be redeemed before it collects any more.",
+      ],
+    ],
+  },
+  {
+    label: "Bringing them back",
+    items: [
+      [
+        "Can I send customers offers?",
+        "Yes. Write a “latest offer” on your card and every member with Apple Wallet sees it on their lock screen. There are no texting fees. Keep it to a couple of times a month so people keep the card.",
+      ],
+      [
+        "Will this help with Google reviews?",
+        "Your Google review link sits on the back of every card your regulars carry, so it's one tap away when they're happy.",
+      ],
+      [
+        "How will I know it's working?",
+        "Your dashboard shows how many people joined, stamps given, rewards redeemed and the share of members who came back for a second visit.",
+      ],
+    ],
+  },
+  {
+    label: "Price and your data",
+    items: [
+      [
+        "What does it cost?",
+        "$39 a month for one location, $69 for up to three. The first 30 days are free with no credit card. Our first ten shops pay $29 a month for as long as they stay.",
+      ],
+      [
+        "Is there a contract?",
+        "No contract. If it isn't bringing people back, stop anytime.",
+      ],
+      [
+        "What do you store about my customers?",
+        "Only what the card needs: the first name they typed and their stamp count. Your member list belongs to your shop.",
+      ],
+      [
+        "Is it right for my kind of shop?",
+        "It works best where people come back often: cafes, bubble tea, bakeries, dessert shops, barbers, salons, car washes. If your regulars visit once a month or more, it fits.",
+      ],
+    ],
   },
 ];
 
-const faqs = [
-  {
-    q: "Do my customers need to download anything?",
-    a: "No. The card goes straight into Apple Wallet, which every iPhone already has. Android customers get a web card they can save to their home screen.",
-  },
-  {
-    q: "Can people stamp their own cards?",
-    a: "No. The QR at the register only signs people up. Stamps are added by your staff, who scan the customer's card.",
-  },
-  {
-    q: "What do I need at the counter?",
-    a: "The QR stand we give you, and any phone with a camera for the stamper.",
-  },
-  {
-    q: "What does it cost to start?",
-    a: "Nothing. Try it free for 30 days, no credit card. Founding shops lock in $29 a month for life.",
-  },
-];
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <div className="font-mono text-[12px] tracking-[0.18em] uppercase text-[var(--color-stamp)] mb-4">{children}</div>;
+}
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen overflow-x-clip" style={{ background: "var(--color-cream)", color: "var(--color-espresso)" }}>
-      <LandingNav />
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-paper)] text-[var(--color-ink)]">
+      {/* Nav */}
+      <header className="sticky top-0 z-40 bg-[var(--color-paper)]/90 backdrop-blur border-b border-black/10">
+        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+          <Link href="/" aria-label="LocalBoost home">
+            <Logo size={30} />
+          </Link>
+          <nav className="hidden md:flex items-center gap-8 text-[15px] text-[var(--color-muted)]">
+            <a href="#counter" className="hover:text-[var(--color-ink)]">How it works</a>
+            <a href="#questions" className="hover:text-[var(--color-ink)]">Owner questions</a>
+            <a href="#pricing" className="hover:text-[var(--color-ink)]">Pricing</a>
+          </nav>
+          <div className="flex items-center gap-4">
+            <Link href="/login" className="hidden sm:inline text-[15px] text-[var(--color-muted)] hover:text-[var(--color-ink)]">
+              Sign in
+            </Link>
+            <Link href="/login" className="h-10 px-4 rounded-full bg-[var(--color-ink)] text-[var(--color-paper)] text-[14px] font-medium inline-flex items-center gap-1.5">
+              Start free <ArrowRight size={15} />
+            </Link>
+          </div>
+        </div>
+      </header>
 
       {/* Hero */}
-      <section className="max-w-6xl mx-auto px-5 pt-12 md:pt-20 pb-12 grid md:grid-cols-[1.15fr_1fr] gap-12 items-center">
-        <div className="text-center md:text-left">
-          <Reveal delay={60}>
-            <div className="inline-flex items-center gap-2 rounded-full bg-white border border-stone-200 px-3.5 py-1.5 text-[13px] font-medium text-stone-600 mb-6">
-              <Gift size={15} style={{ color: "var(--color-chili)" }} /> Loyalty cards for local shops
-            </div>
-          </Reveal>
-          <Reveal delay={100}>
-            <h1 className="font-display font-semibold tracking-[-0.02em] leading-[1.03] text-[42px] md:text-[72px] mb-6">
-              Turn first visits into{" "}
-              <em className="font-display italic font-medium" style={{ color: "var(--color-chili)" }}>
-                regulars.
-              </em>
-            </h1>
-          </Reveal>
-          <Reveal delay={160}>
-            <p className="text-[17px] md:text-[20px] text-stone-500 max-w-xl mx-auto md:mx-0 leading-relaxed mb-8">
-              A QR stand at your register puts your stamp card in customers&apos; Apple Wallet in seconds. No app,
-              no signup, no paper cards to lose.
-            </p>
-          </Reveal>
-          <Reveal delay={220}>
-            <div className="flex flex-col sm:flex-row items-center gap-3 justify-center md:justify-start">
-              <Link href="/login" className="btn-primary !min-h-[56px] !px-9 !text-[17px] w-full sm:w-auto shadow-xl shadow-red-900/20">
-                Start free for 30 days <ArrowRight size={18} className="ml-1.5" />
-              </Link>
-              <a href="#how" className="btn-secondary !min-h-[56px] !px-8 w-full sm:w-auto">
-                See how it works
-              </a>
-            </div>
-            <p className="text-[14px] text-stone-400 mt-4">No credit card. Set up in one visit.</p>
-          </Reveal>
-        </div>
-
-        <Reveal delay={200}>
-          <div className="relative mx-auto w-[300px] rounded-[44px] bg-stone-900 p-3 shadow-2xl animate-floaty">
-            <div className="rounded-[34px] bg-[#f2f2f7] px-3 pt-10 pb-8 min-h-[520px]">
-              <div className="text-center text-[13px] font-semibold text-stone-500 mb-4">Wallet</div>
-              <WalletCard
-                name="Chai & Co"
-                reward="Free masala chai"
-                stampsRequired={8}
-                stamps={5}
-                bg="#1c1917"
-                fg="#ffffff"
-                accent="#f5c542"
-                member="Priya"
-                offer="Free cookie with any chai this Friday"
-              />
-              <div className="mt-5 mx-2 rounded-2xl bg-white/90 p-3 shadow flex gap-3 items-start">
-                <span className="w-8 h-8 rounded-lg bg-stone-900 shrink-0" />
-                <span className="text-[12px] leading-snug text-stone-700">
-                  <b>Chai & Co</b>
-                  <br />
-                  Stamp added: 5/8
-                </span>
-              </div>
-            </div>
+      <section className="max-w-6xl mx-auto px-5 pt-14 md:pt-24 pb-20 grid lg:grid-cols-[1.1fr_1fr] gap-14 items-center">
+        <div>
+          <SectionLabel>For cafes, bakeries, salons &amp; barbers</SectionLabel>
+          <h1 className="font-display text-[54px] leading-[0.98] md:text-[80px] xl:text-[88px] tracking-[-0.02em]">
+            The punch card,
+            <br />
+            <em className="text-[var(--color-stamp)]">without the paper.</em>
+          </h1>
+          <p className="mt-7 text-[18px] md:text-[20px] leading-relaxed text-[var(--color-muted)] max-w-[520px]">
+            Customers scan a QR by your register and your stamp card lands in their Apple Wallet. About ten seconds.
+            No app, no signup form. Your cashier stamps it with any phone.
+          </p>
+          <div className="mt-9 flex flex-col sm:flex-row gap-3">
+            <Link href="/login" className="h-14 px-7 rounded-full bg-[var(--color-stamp)] text-white text-[17px] font-medium inline-flex items-center justify-center gap-2 hover:bg-[var(--color-stamp-dark)] transition-colors">
+              Start a free 30-day trial <ArrowRight size={18} />
+            </Link>
+            <a href="#counter" className="h-14 px-7 rounded-full border border-black/20 text-[17px] inline-flex items-center justify-center gap-2 hover:bg-black/[0.04]">
+              See it at the counter <ArrowDown size={18} />
+            </a>
           </div>
-        </Reveal>
-      </section>
-
-      {/* Marquee */}
-      <div className="border-y border-stone-900/10 bg-white/60 overflow-hidden py-4">
-        <div className="flex gap-10 whitespace-nowrap animate-marquee w-max">
-          {[...marqueeItems, ...marqueeItems].map((m, i) => (
-            <span key={i} className="text-[15px] font-medium text-stone-500 flex items-center gap-10">
-              {m} <span style={{ color: "var(--color-chili)" }}>●</span>
-            </span>
-          ))}
+          <p className="mt-5 text-[14px] text-[var(--color-muted)]">
+            $39 a month after that. No contract, no credit card to start.
+          </p>
         </div>
-      </div>
 
-      {/* How it works */}
-      <section id="how" className="max-w-6xl mx-auto px-5 py-20">
-        <Reveal>
-          <h2 className="font-display text-[34px] md:text-[48px] font-semibold tracking-tight text-center mb-12">
-            Ten seconds to join. One scan per visit.
-          </h2>
-        </Reveal>
-        <div className="grid md:grid-cols-3 gap-5">
-          {steps.map((s, i) => (
-            <Reveal key={s.n} delay={i * 80}>
-              <div className="card p-7 h-full">
-                <div className="flex items-center justify-between mb-5">
-                  <span className="w-12 h-12 rounded-2xl flex items-center justify-center text-white" style={{ background: "var(--color-chili)" }}>
-                    <s.icon size={24} />
-                  </span>
-                  <span className="font-display text-[28px] text-stone-300">{s.n}</span>
-                </div>
-                <h3 className="text-[20px] font-semibold mb-2">{s.title}</h3>
-                <p className="text-[16px] text-stone-500 leading-relaxed">{s.desc}</p>
-              </div>
-            </Reveal>
-          ))}
+        <div className="relative h-[600px] max-w-[500px] w-full mx-auto">
+          <span className="absolute left-0 top-10 font-display italic text-[22px] leading-tight text-[var(--color-muted)] -rotate-[4deg] max-w-[190px] hidden sm:block">
+            The old one. Usually lost by visit three.
+            <svg width="40" height="70" viewBox="0 0 40 70" className="mt-2 ml-6" aria-hidden="true">
+              <path d="M8 2 C 30 20, 28 45, 14 64" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M6 54 L14 65 L22 56" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          </span>
+          <PaperPunchCard className="absolute -left-4 sm:left-0 top-[330px] sm:top-[250px] -rotate-[8deg]" />
+          <WalletPhone className="absolute right-0 top-0 rotate-[3deg]" />
         </div>
       </section>
 
-      {/* Features */}
-      <section id="features" className="bg-white border-y border-stone-900/10">
-        <div className="max-w-6xl mx-auto px-5 py-20">
-          <Reveal>
-            <h2 className="font-display text-[34px] md:text-[48px] font-semibold tracking-tight text-center mb-3">
-              Everything a paper punch card isn&apos;t.
+      {/* At the counter */}
+      <section id="counter" className="border-y border-black/10 bg-[var(--color-paper-deep)]">
+        <div className="max-w-6xl mx-auto px-5 py-24 grid lg:grid-cols-2 gap-16 items-center">
+          <div>
+            <SectionLabel>At the counter</SectionLabel>
+            <h2 className="font-display text-[44px] md:text-[64px] leading-[1] tracking-[-0.01em]">
+              Ten seconds while they wait for their order.
             </h2>
-            <p className="text-center text-[17px] text-stone-500 mb-12">Built for cafes, bakeries, dessert shops, salons and barbers.</p>
-          </Reveal>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {features.map((f, i) => (
-              <Reveal key={f.title} delay={(i % 3) * 70}>
-                <div className="rounded-2xl border border-stone-200 p-6 h-full">
-                  <f.icon size={26} style={{ color: "var(--color-chili)" }} className="mb-4" />
-                  <h3 className="text-[18px] font-semibold mb-1.5">{f.title}</h3>
-                  <p className="text-[15px] text-stone-500 leading-relaxed">{f.desc}</p>
-                </div>
-              </Reveal>
-            ))}
+            <div className="mt-8 space-y-6 text-[17px] leading-relaxed max-w-[480px]">
+              <p>
+                <b>They scan.</b> A small stand by your register says “Scan for your rewards card.” Their camera opens a
+                page with your logo and one field.
+              </p>
+              <p>
+                <b>They tap Add.</b> Apple Wallet slides up with your card. One more tap and it's saved next to their
+                credit cards, where they'll see it every time they pay.
+              </p>
+              <p>
+                <b>You stamp.</b> Next visit, your cashier scans the card with the shop phone. The stamp shows up on their
+                card a second later, with a little notice on their screen.
+              </p>
+            </div>
           </div>
+          <SignupReceipt />
+        </div>
+      </section>
+
+      {/* Ledger */}
+      <section className="max-w-6xl mx-auto px-5 py-24">
+        <SectionLabel>Why switch</SectionLabel>
+        <h2 className="font-display text-[44px] md:text-[64px] leading-[1] tracking-[-0.01em] max-w-[760px]">
+          Everything the paper card was supposed to do.
+        </h2>
+        <div className="mt-12 border-t border-black/80">
+          <div className="hidden md:grid grid-cols-[1fr_1fr_1.2fr] py-3 font-mono text-[12px] tracking-[0.14em] uppercase text-[var(--color-muted)] border-b border-black/15">
+            <span />
+            <span>Paper card</span>
+            <span className="text-[var(--color-ink)]">LocalBoost</span>
+          </div>
+          {ledger.map(([what, paper, lb]) => (
+            <div key={what} className="grid md:grid-cols-[1fr_1fr_1.2fr] gap-1 md:gap-0 py-5 border-b border-black/15 items-baseline">
+              <span className="text-[15px] font-medium">{what}</span>
+              <span className="text-[16px] text-[var(--color-muted)] line-through decoration-black/30">{paper}</span>
+              <span className="text-[18px] md:text-[20px] font-display">{lb}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Owner side */}
+      <section className="bg-[var(--color-ink)] text-[var(--color-paper)]">
+        <div className="max-w-6xl mx-auto px-5 py-24 grid lg:grid-cols-[1fr_1fr] gap-16 items-center">
+          <div className="order-2 lg:order-1 flex justify-center">
+            <StamperPhone className="rotate-[-2deg]" />
+          </div>
+          <div className="order-1 lg:order-2">
+            <div className="font-mono text-[12px] tracking-[0.18em] uppercase text-[#f1a08f] mb-4">Your side of the counter</div>
+            <h2 className="font-display text-[44px] md:text-[64px] leading-[1] tracking-[-0.01em]">
+              Nothing new to learn at the register.
+            </h2>
+            <ul className="mt-10 space-y-6 text-[17px] leading-relaxed text-[var(--color-paper)]/80 max-w-[480px]">
+              <li className="border-l-2 border-[var(--color-stamp)] pl-5">
+                <b className="text-[var(--color-paper)]">The stamper runs on any phone.</b> Point, tap Add stamp, done. No
+                scanner to buy, nothing to install on your POS.
+              </li>
+              <li className="border-l-2 border-[var(--color-stamp)] pl-5">
+                <b className="text-[var(--color-paper)]">Slow Tuesday? Send an offer.</b> Change one line on your card and
+                every member sees it on their lock screen.
+              </li>
+              <li className="border-l-2 border-[var(--color-stamp)] pl-5">
+                <b className="text-[var(--color-paper)]">See who's coming back.</b> Members, stamps, rewards and your
+                repeat rate on one screen, in plain numbers.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Questions */}
+      <section id="questions" className="max-w-6xl mx-auto px-5 py-24 grid lg:grid-cols-[0.8fr_1.2fr] gap-12">
+        <div className="lg:sticky lg:top-24 self-start">
+          <SectionLabel>Owner questions</SectionLabel>
+          <h2 className="font-display text-[44px] md:text-[60px] leading-[1] tracking-[-0.01em]">What owners ask us first.</h2>
+          <p className="mt-6 text-[17px] text-[var(--color-muted)] leading-relaxed max-w-[360px]">
+            Straight answers, before you spend a minute on a call. If yours isn&apos;t here, ask us when we stop by.
+          </p>
+        </div>
+        <div className="space-y-12">
+          {faqGroups.map((g) => (
+            <div key={g.label}>
+              <div className="font-mono text-[12px] tracking-[0.16em] uppercase text-[var(--color-muted)] pb-3 border-b border-black/80">
+                {g.label}
+              </div>
+              {g.items.map(([q, a]) => (
+                <details key={q} className="group border-b border-black/15">
+                  <summary className="list-none cursor-pointer py-5 flex items-start justify-between gap-6 text-[18px] md:text-[19px] font-medium">
+                    {q}
+                    <Plus size={20} className="mt-1 shrink-0 transition-transform group-open:rotate-45 text-[var(--color-stamp)]" />
+                  </summary>
+                  <p className="pb-6 -mt-1 text-[16px] leading-relaxed text-[var(--color-muted)] max-w-[620px]">{a}</p>
+                </details>
+              ))}
+            </div>
+          ))}
         </div>
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="max-w-4xl mx-auto px-5 py-20">
-        <Reveal>
-          <h2 className="font-display text-[34px] md:text-[48px] font-semibold tracking-tight text-center mb-3">Simple pricing</h2>
-          <p className="text-center text-[17px] text-stone-500 mb-12">
-            30 days free. Founding shops lock in <b className="text-stone-800">$29/month for life</b>.
-          </p>
-        </Reveal>
-        <div className="grid md:grid-cols-2 gap-5">
-          {plans.map((p) => (
-            <div
-              key={p.name}
-              className={`rounded-3xl p-8 ${p.highlight ? "text-white shadow-2xl shadow-red-900/20" : "card"}`}
-              style={p.highlight ? { background: "var(--color-espresso)" } : undefined}
-            >
-              <div className="text-[15px] font-semibold opacity-70">{p.tagline}</div>
-              <div className="text-[24px] font-bold mt-1">{p.name}</div>
-              <div className="mt-4 mb-6">
-                <span className="text-[48px] font-bold tracking-tight">${p.price}</span>
-                <span className="opacity-60">/month</span>
+      <section id="pricing" className="border-t border-black/10 bg-[var(--color-paper-deep)]">
+        <div className="max-w-6xl mx-auto px-5 py-24 grid lg:grid-cols-2 gap-14 items-center">
+          <div>
+            <SectionLabel>Pricing</SectionLabel>
+            <h2 className="font-display text-[44px] md:text-[64px] leading-[1] tracking-[-0.01em]">
+              One price. Everything included.
+            </h2>
+            <p className="mt-6 text-[17px] text-[var(--color-muted)] leading-relaxed max-w-[460px]">
+              Try it free for 30 days. If your regulars aren&apos;t coming back more, take the stand off the counter and
+              you owe nothing.
+            </p>
+          </div>
+          <div className="relative">
+            <div className="rounded-[20px] bg-[var(--color-receipt)] border border-black/15 p-8 md:p-10">
+              <div className="flex items-end gap-2">
+                <span className="font-display text-[96px] leading-[0.8]">$39</span>
+                <span className="text-[16px] text-[var(--color-muted)] pb-2">a month, one location</span>
               </div>
-              <ul className="space-y-3 mb-8">
-                {p.features.map((f) => (
-                  <li key={f} className="flex gap-3 text-[15px]">
-                    <Check size={18} style={{ color: p.highlight ? "#f5c542" : "var(--color-chili)" }} className="shrink-0 mt-0.5" />
+              <ul className="mt-8 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[16px]">
+                {[
+                  "Apple Wallet card",
+                  "Unlimited members",
+                  "Stamper on any phone",
+                  "Lock-screen offers",
+                  "Printed QR stand",
+                  "Set up in person",
+                ].map((f) => (
+                  <li key={f} className="flex gap-2.5 items-baseline">
+                    <span className="w-2 h-2 rounded-full bg-[var(--color-stamp)] shrink-0 translate-y-[-2px]" />
                     {f}
                   </li>
                 ))}
               </ul>
-              <Link href="/login" className={`${p.highlight ? "btn-primary" : "btn-secondary"} w-full`}>
-                Start free
+              <Link href="/login" className="mt-9 h-14 rounded-full bg-[var(--color-ink)] text-[var(--color-paper)] text-[17px] font-medium flex items-center justify-center gap-2">
+                Start your free month <ArrowRight size={18} />
               </Link>
+              <p className="mt-4 text-[14px] text-[var(--color-muted)] text-center">
+                Up to three locations: $69 a month.
+              </p>
             </div>
-          ))}
+            <RubberStamp className="absolute -top-12 -right-3 md:-right-8 bg-[var(--color-paper-deep)]/60">
+              Founding shop · $29 for life
+            </RubberStamp>
+          </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="max-w-3xl mx-auto px-5 pb-20">
-        <h2 className="font-display text-[32px] font-semibold tracking-tight text-center mb-8">Questions</h2>
-        <div className="card divide-y divide-stone-100">
-          {faqs.map((f) => (
-            <details key={f.q} className="p-5 group">
-              <summary className="text-[17px] font-medium cursor-pointer list-none flex justify-between gap-4">
-                {f.q}
-                <span className="text-stone-400 group-open:rotate-45 transition-transform">+</span>
-              </summary>
-              <p className="text-[15px] text-stone-500 mt-3 leading-relaxed">{f.a}</p>
-            </details>
-          ))}
+      {/* Closing */}
+      <section className="bg-[var(--color-stamp)] text-white">
+        <div className="max-w-6xl mx-auto px-5 py-20 flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <h2 className="font-display text-[44px] md:text-[72px] leading-[0.98] max-w-[720px]">
+            Put your card in their pocket this week.
+          </h2>
+          <Link href="/login" className="h-14 px-7 rounded-full bg-white text-[var(--color-ink)] text-[17px] font-medium inline-flex items-center justify-center gap-2 shrink-0">
+            Start free <ArrowRight size={18} />
+          </Link>
         </div>
       </section>
 
-      <footer className="border-t border-stone-900/10 py-10 text-center text-[14px] text-stone-400">
-        © {new Date().getFullYear()} LocalBoost · Loyalty cards for local shops in New Jersey
+      <footer className="max-w-6xl mx-auto px-5 py-10 flex flex-col sm:flex-row gap-4 justify-between text-[14px] text-[var(--color-muted)]">
+        <Logo size={24} />
+        <span>Loyalty cards for local shops · Set up in person in central New Jersey</span>
+        <Link href="/login" className="hover:text-[var(--color-ink)]">Owner sign in</Link>
       </footer>
     </div>
   );

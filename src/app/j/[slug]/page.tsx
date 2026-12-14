@@ -8,7 +8,7 @@ import JoinForm from "./join-form";
 
 export const dynamic = "force-dynamic";
 
-export const viewport: Viewport = { themeColor: "#faf8f5", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f3ede2", width: "device-width", initialScale: 1 };
 
 async function load(slug: string) {
   const { data } = await publicSupabase().rpc("lb_public_program", { p_slug: slug });
@@ -35,7 +35,7 @@ export default async function JoinPage({
   const platform = platformOf((await headers()).get("user-agent"));
 
   return (
-    <main className="min-h-dvh flex flex-col items-center px-5 pt-8 pb-10" style={{ background: "#faf8f5" }}>
+    <main className="min-h-dvh flex flex-col items-center px-5 pt-8 pb-10" style={{ background: "#f3ede2" }}>
       <WalletCard
         name={program.name}
         reward={program.reward}

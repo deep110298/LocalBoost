@@ -30,7 +30,7 @@ export default async function WebCardPage({
   const ready = b.stamps >= b.stamps_required;
 
   return (
-    <main className="min-h-dvh flex flex-col items-center px-5 pt-8 pb-10" style={{ background: "#faf8f5" }}>
+    <main className="min-h-dvh flex flex-col items-center px-5 pt-8 pb-10" style={{ background: "#f3ede2" }}>
       <AutoRefresh />
       {isNew ? (
         <p className="mb-5 text-[15px] font-semibold text-center">You&apos;re in! Bookmark this page or add it to your home screen.</p>

@@ -1,58 +1,54 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Fraunces } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const geistSans = Geist({
+// Fonts are bundled in the repo (src/fonts), so builds never depend on
+// fetching from Google Fonts.
+const geistSans = localFont({
+  src: "../fonts/Geist-Variable.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
-
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "../fonts/GeistMono-Variable.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
+});
+const instrumentSerif = localFont({
+  src: [
+    { path: "../fonts/InstrumentSerif-Regular.woff2", style: "normal", weight: "400" },
+    { path: "../fonts/InstrumentSerif-Italic.woff2", style: "italic", weight: "400" },
+  ],
+  variable: "--font-instrument-serif",
+  display: "swap",
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-});
+const title = "LocalBoost — the punch card, without the paper";
+const description =
+  "Customers scan a QR by your register and your stamp card lands in their Apple Wallet in about ten seconds. No app, no signup.";
 
 export const metadata: Metadata = {
-  title: "LocalBoost — Apple Wallet loyalty cards for local shops",
-  description: "A QR stand at your register puts your stamp card in customers' Apple Wallet in seconds. No app, no signup.",
+  metadataBase: new URL("https://www.localboost.site"),
+  title,
+  description,
   openGraph: {
-    title: "LocalBoost — Apple Wallet loyalty cards for local shops",
-    description: "Stamp cards in Apple Wallet for local shops. No app, no signup. 30-day free trial.",
+    title,
+    description,
     url: "https://www.localboost.site",
     siteName: "LocalBoost",
-    images: [
-      {
-        url: "https://www.localboost.site/logo-v2.webp",
-        width: 1200,
-        height: 630,
-        alt: "LocalBoost",
-      },
-    ],
     locale: "en_US",
     type: "website",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "LocalBoost — Apple Wallet loyalty cards for local shops",
-    description: "Stamp cards in Apple Wallet for local shops. No app, no signup. 30-day free trial.",
-    images: ["https://www.localboost.site/logo-v2.webp"],
-  },
+  twitter: { card: "summary_large_image", title, description },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
