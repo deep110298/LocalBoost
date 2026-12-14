@@ -1,3 +1,5 @@
+import { APP_URL } from "./config";
+
 // Shared loyalty types and helpers.
 
 export interface PublicProgram {
@@ -31,7 +33,7 @@ export interface PassBundle {
 }
 
 export function appUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  return APP_URL;
 }
 
 /** "●●●○○○○○○○" — reads well on a Wallet card and a lock screen. */

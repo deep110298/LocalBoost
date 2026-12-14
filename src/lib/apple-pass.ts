@@ -3,6 +3,7 @@ import http2 from "node:http2";
 import { PKPass } from "passkit-generator";
 import { PASS_ICONS } from "./pass-icons";
 import { appUrl, stampDots, type PassBundle } from "./loyalty";
+import { APPLE_PASS_TYPE_ID } from "./config";
 
 // Apple Wallet: signing .pkpass files and pushing update pings.
 //
@@ -23,8 +24,7 @@ function pem(name: string): string | undefined {
 
 export function appleConfigured(): boolean {
   return Boolean(
-    process.env.APPLE_PASS_TYPE_ID &&
-      process.env.APPLE_TEAM_ID &&
+    process.env.APPLE_TEAM_ID &&
       pem("APPLE_PASS_CERT") &&
       pem("APPLE_PASS_KEY") &&
       pem("APPLE_WWDR_CERT")
@@ -32,7 +32,7 @@ export function appleConfigured(): boolean {
 }
 
 export function passTypeId(): string {
-  return process.env.APPLE_PASS_TYPE_ID ?? "";
+  return APPLE_PASS_TYPE_ID;
 }
 
 function hexToRgb(hex: string): string {

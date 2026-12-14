@@ -63,18 +63,15 @@ You need an Apple Developer Program membership.
 
 ## 3. Vercel environment variables
 
+The Supabase address, its public anon key, the site address and the pass type id are built into `src/lib/config.ts`, so nothing is needed for those. Only the secrets below go in Vercel.
+
 | Name | Value |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://ksuyzdqqqheypdbjijfw.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API → anon key |
-| `NEXT_PUBLIC_APP_URL` | `https://www.localboost.site` (must be https for Wallet updates) |
-| `APPLE_PASS_TYPE_ID` | `pass.site.localboost.loyalty` |
 | `APPLE_TEAM_ID` | your 10-character Team ID (Membership page) |
 | `APPLE_PASS_CERT` | base64 of `pass-cert.pem` (mark Sensitive) |
 | `APPLE_PASS_KEY` | base64 of `pass-key.pem` (mark Sensitive) |
 | `APPLE_PASS_KEY_PASSPHRASE` | the key passphrase from step 4 (Sensitive) |
 | `APPLE_WWDR_CERT` | base64 of `wwdr.pem` |
-
 | `GOOGLE_MAPS_API_KEY` | Google Cloud key with **Places API (New)** enabled (free demo shop search) |
 | `ANTHROPIC_API_KEY` | optional: lets Claude pick each demo card's colors and reward and write the note |
 

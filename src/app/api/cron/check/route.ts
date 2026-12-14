@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_URL } from "@/lib/config";
 
 // GET /api/cron/check?since=ISO&secret=...
 // Returns events since the given timestamp. Protected by CRON_SECRET.
@@ -15,7 +16,7 @@ export async function GET(req: Request) {
     searchParams.get("since") ??
     new Date(Date.now() - 4 * 3600 * 1000).toISOString();
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) {
     return NextResponse.json(
