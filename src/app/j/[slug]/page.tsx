@@ -52,7 +52,11 @@ export default async function JoinPage({
         Collect {program.stamps_required} stamps, get {program.reward.toLowerCase()}. No app, no signup.
       </p>
       {error ? (
-        <p className="mt-4 text-[14px] text-red-700">Something went wrong. Please try again.</p>
+        <p className="mt-4 text-[14px] text-red-700 text-center max-w-[320px]">
+          {error === "busy"
+            ? "Lots of people are joining right now. Please wait a minute and try again."
+            : "Something went wrong. Please try again."}
+        </p>
       ) : null}
       <JoinForm slug={slug} askName={program.ask_name} platform={platform} />
       <p className="mt-6 text-[12px] text-stone-400 text-center max-w-[300px]">

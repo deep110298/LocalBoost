@@ -21,7 +21,7 @@ Apple Wallet loyalty cards for local shops (cafes, bakeries, salons, barbers) in
 | Vercel project | `uselocalboost` (team `deep110298s-projects`), domains `www.localboost.site`, `localboost.site` |
 | Branch preview | `uselocalboost-git-loyalty-wallet-deep110298s-projects.vercel.app` (builds on every push) |
 | Supabase project | `localboost`, ref `ksuyzdqqqheypdbjijfw`, region us-east-1, free plan |
-| Database schema | `supabase/schema.sql` then `supabase/migrations/002_demo_leads.sql` (both already applied) |
+| Database schema | `supabase/schema.sql`, then `supabase/migrations/002_demo_leads.sql` (both applied), then `003_join_rate_limit.sql` (**not applied yet**) |
 | Design board | "LocalBoost site and demo directions" in Claude (direction B on white was chosen) |
 
 ## Stack and layout
@@ -51,10 +51,7 @@ Next.js 16.5 (App Router, Turbopack), React 19, Tailwind 4, Supabase (auth + Pos
 
 ## Tasks, in order
 
-### 1. Delete the test row
-```sql
-delete from demo_leads where shop_name = 'Connection Check Cafe';
-```
+### 1. ~~Delete the test row~~ (done 2026-12-14)
 
 ### 2. Supabase sign-in URLs (dashboard only)
 Authentication → URL Configuration:
@@ -103,8 +100,7 @@ Once 1–6 pass, merge PR #1 into `main`. Production then switches from the old 
 - **Google Wallet:** Android gets the web card at `/c/<id>`.
 - **Billing:** plans are shown; Stripe isn't wired up. `plan-section.tsx` only logs interest as an `events` row.
 - **Staff logins:** staff use the owner's sign-in on the shop phone.
-- **Rate limiting** on `/api/join/[slug]`; demos are capped at 5 per email per day in `lb_create_demo`.
-- **Lint:** one old error in `src/app/login/page.tsx` (setState in effect), from before this work.
+- **Rate limiting:** `lb_join` allows 40 joins per shop per 10 minutes (`003_join_rate_limit.sql`); demos are capped at 5 per email per day in `lb_create_demo`. There is no per-IP limit.
 - **Old ops files:** the `company/` folder holds outreach notes and SOPs for the old website product; they're out of date.
 
 ## Things to keep true

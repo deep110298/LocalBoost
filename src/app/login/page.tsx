@@ -22,31 +22,31 @@ function friendlySendError(message: string): string {
 const LINK_ERROR_MESSAGE =
   "That sign-in link didn't work — it may have expired or already been used. Enter your email below and we'll send you a fresh one.";
 
+function hasLinkError(queryError: string | null): boolean {
+  if (queryError) return true;
+  if (typeof window === "undefined" || !window.location.hash) return false;
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  return Boolean(hash.get("error") || hash.get("error_code"));
+}
+
 function LoginForm() {
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   // Surface magic-link failures: Supabase redirects here with either
   // ?error=... (our callback route) or #error=...&error_code=... (direct
   // verify-link failures, which arrive as a hash fragment the server can't see).
+  // Read once on first render; this form only renders in the browser because
+  // useSearchParams sits under Suspense on a static page.
+  const [error, setError] = useState<string | null>(() =>
+    hasLinkError(searchParams.get("error")) ? LINK_ERROR_MESSAGE : null,
+  );
+
+  // Clean the URL so a refresh doesn't re-show the message.
   useEffect(() => {
-    const queryError = searchParams.get("error");
-    let hashError: string | null = null;
-    let hashCode: string | null = null;
-    if (typeof window !== "undefined" && window.location.hash) {
-      const hash = new URLSearchParams(window.location.hash.slice(1));
-      hashError = hash.get("error");
-      hashCode = hash.get("error_code");
-    }
-    if (queryError || hashError || hashCode) {
-      setError(LINK_ERROR_MESSAGE);
-      // Clean the URL so a refresh doesn't re-show the message.
-      if (typeof window !== "undefined") {
-        window.history.replaceState(null, "", window.location.pathname);
-      }
+    if (hasLinkError(searchParams.get("error"))) {
+      window.history.replaceState(null, "", window.location.pathname);
     }
   }, [searchParams]);
 

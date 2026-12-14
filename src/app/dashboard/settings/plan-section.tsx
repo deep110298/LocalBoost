@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Loader2, CreditCard, ChevronRight } from "lucide-react";
+import { Check, Loader2, CreditCard } from "lucide-react";
 import { getTrialStatus, formatTrialDate } from "@/lib/trial";
 
 const PLANS: {

@@ -25,6 +25,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
   if (error || !joined) {
     return NextResponse.redirect(new URL(`/j/${encodeURIComponent(slug)}?error=1`, req.url), 303);
   }
+  if ((joined as { error?: string }).error === "rate_limited") {
+    return NextResponse.redirect(new URL(`/j/${encodeURIComponent(slug)}?error=busy`, req.url), 303);
+  }
   const { id, auth_token } = joined as { id: string; auth_token: string };
   const webCard = new URL(`/c/${id}?t=${auth_token}&new=1`, req.url);
 
