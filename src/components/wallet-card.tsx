@@ -11,6 +11,7 @@ export function WalletCard({
   member,
   offer,
   children,
+  className,
 }: {
   name: string;
   reward: string;
@@ -22,11 +23,13 @@ export function WalletCard({
   member?: string | null;
   offer?: string | null;
   children?: React.ReactNode;
+  /** Replaces the default size and shadow. */
+  className?: string;
 }) {
   const filled = Math.min(stamps, stampsRequired);
   return (
     <div
-      className="rounded-[18px] p-5 shadow-xl w-full max-w-[340px] mx-auto select-none"
+      className={`rounded-[18px] p-5 w-full mx-auto select-none ${className ?? "shadow-xl max-w-[340px]"}`}
       style={{ background: bg, color: fg }}
     >
       <div className="flex items-start justify-between gap-3">

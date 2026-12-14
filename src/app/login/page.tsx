@@ -85,7 +85,7 @@ function LoginForm() {
             <div className="text-center py-4">
               <div
                 className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center"
-                style={{ background: "rgba(200,50,30,0.09)" }}
+                style={{ background: "rgba(224,64,42,0.09)" }}
               >
                 <MailCheck size={28} style={{ color: "var(--color-chili)" }} strokeWidth={1.75} />
               </div>

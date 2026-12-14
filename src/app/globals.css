@@ -2,23 +2,23 @@
 
 @theme {
   /* LocalBoost brand: paper, ink and one stamp red */
-  --color-paper: #f3ede2;
-  --color-paper-deep: #e9e1d2;
-  --color-ink: #1a1712;
-  --color-stamp: #c8321e;
-  --color-stamp-dark: #9c2414;
-  --color-muted: #6f675b;
-  --color-receipt: #fffdf8;
+  --color-paper: #ffffff;
+  --color-paper-deep: #f4f3f1;
+  --color-ink: #121110;
+  --color-stamp: #e0402a;
+  --color-stamp-dark: #b8301d;
+  --color-muted: #5f5a52;
+  --color-receipt: #ffffff;
   /* aliases kept for the dashboard */
-  --color-cream: #f3ede2;
-  --color-espresso: #1a1712;
-  --color-chili: #c8321e;
-  --color-chili-dark: #9c2414;
-  --color-warm-gray: #6f675b;
-  --color-card: #fffdf8;
+  --color-cream: #f4f3f1;
+  --color-espresso: #121110;
+  --color-chili: #e0402a;
+  --color-chili-dark: #b8301d;
+  --color-warm-gray: #5f5a52;
+  --color-card: #ffffff;
   --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
-  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --font-display: var(--font-bricolage), var(--font-geist-sans), sans-serif;
 }
 
 :root {
@@ -67,7 +67,7 @@ body {
   justify-content: center;
   min-height: 48px;
   padding: 0 24px;
-  background: rgba(200, 50, 30, 0.09);
+  background: rgba(224, 64, 42, 0.09);
   color: var(--color-chili);
   font-weight: 600;
   font-size: 16px;

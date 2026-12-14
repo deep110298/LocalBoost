@@ -1,7 +1,14 @@
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Plus, Search } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { PaperPunchCard, RubberStamp, SignupReceipt, StamperPhone, WalletPhone } from "@/components/landing/art";
+import { WalletCard } from "@/components/wallet-card";
+import { RubberStamp, SignupReceipt, StamperPhone } from "@/components/landing/art";
+
+const steps: [string, string][] = [
+  ["01 / Scan", "The QR stand by your register opens your card. One field: their first name."],
+  ["02 / Add", "Apple Wallet slides up. One tap and it sits next to their credit cards."],
+  ["03 / Stamp", "Your cashier scans it with any phone. The stamp lands on their screen."],
+];
 
 const ledger: [string, string, string][] = [
   ["Where it lives", "A wallet that gets cleaned out", "Apple Wallet, next to their credit cards"],
@@ -27,6 +34,10 @@ const faqGroups: { label: string; items: [string, string][] }[] = [
       [
         "How do my staff add a stamp?",
         "They open the stamper on the shop phone, point it at the QR on the customer's card and tap Add stamp. If a customer's battery is dead, staff can find them by first name instead.",
+      ],
+      [
+        "Can I see it before I sign up?",
+        "Yes. The free demo finds your shop, builds your card with your name and colors, and lets you add it to your own Apple Wallet. No payment details needed.",
       ],
       [
         "Can I change the reward or the design later?",
@@ -67,8 +78,8 @@ const faqGroups: { label: string; items: [string, string][] }[] = [
         "Your Google review link sits on the back of every card your regulars carry, so it's one tap away when they're happy.",
       ],
       [
-        "How will I know it's working?",
-        "Your dashboard shows how many people joined, stamps given, rewards redeemed and the share of members who came back for a second visit.",
+        "How much more business will I get?",
+        "It depends on your shop. The free demo gives you an estimate from your own customers a day and average ticket, with every assumption written out. After you start, your dashboard shows the real numbers: members, stamps, rewards and who came back.",
       ],
     ],
   },
@@ -77,12 +88,9 @@ const faqGroups: { label: string; items: [string, string][] }[] = [
     items: [
       [
         "What does it cost?",
-        "$39 a month for one location, $69 for up to three. The first 30 days are free with no credit card. Our first ten shops pay $29 a month for as long as they stay.",
+        "$20 a month for one location, $35 a month for several. The first 30 days are free with no credit card.",
       ],
-      [
-        "Is there a contract?",
-        "No contract. If it isn't bringing people back, stop anytime.",
-      ],
+      ["Is there a contract?", "No contract. If it isn't bringing people back, stop anytime."],
       [
         "What do you store about my customers?",
         "Only what the card needs: the first name they typed and their stamp count. Your member list belongs to your shop.",
@@ -95,21 +103,32 @@ const faqGroups: { label: string; items: [string, string][] }[] = [
   },
 ];
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="font-mono text-[12px] tracking-[0.18em] uppercase text-[var(--color-stamp)] mb-4">{children}</div>;
+function Label({ children }: { children: React.ReactNode }) {
+  return <div className="font-mono text-[13px] tracking-[0.08em] uppercase text-[var(--color-stamp)] mb-4">{children}</div>;
+}
+
+const h2 = "font-display font-extrabold tracking-[-0.04em] leading-[0.95] text-[44px] md:text-[68px]";
+
+function Bullet({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+  return (
+    <li className="flex gap-2.5 items-baseline">
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 translate-y-[-3px] ${light ? "bg-white" : "bg-[var(--color-stamp)]"}`} />
+      {children}
+    </li>
+  );
 }
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen overflow-x-clip bg-[var(--color-paper)] text-[var(--color-ink)]">
+    <div className="min-h-screen overflow-x-clip bg-white text-[var(--color-ink)]">
       {/* Nav */}
-      <header className="sticky top-0 z-40 bg-[var(--color-paper)]/90 backdrop-blur border-b border-black/10">
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-black/[0.08]">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
           <Link href="/" aria-label="LocalBoost home">
             <Logo size={30} />
           </Link>
           <nav className="hidden md:flex items-center gap-8 text-[15px] text-[var(--color-muted)]">
-            <a href="#counter" className="hover:text-[var(--color-ink)]">How it works</a>
+            <a href="#how" className="hover:text-[var(--color-ink)]">How it works</a>
             <a href="#questions" className="hover:text-[var(--color-ink)]">Owner questions</a>
             <a href="#pricing" className="hover:text-[var(--color-ink)]">Pricing</a>
           </nav>
@@ -117,74 +136,84 @@ export default function LandingPage() {
             <Link href="/login" className="hidden sm:inline text-[15px] text-[var(--color-muted)] hover:text-[var(--color-ink)]">
               Sign in
             </Link>
-            <Link href="/login" className="h-10 px-4 rounded-full bg-[var(--color-ink)] text-[var(--color-paper)] text-[14px] font-medium inline-flex items-center gap-1.5">
-              Start free <ArrowRight size={15} />
+            <Link href="/demo" className="h-10 px-4 rounded-full border-[1.5px] border-[var(--color-ink)] text-[14px] font-medium inline-flex items-center">
+              Free demo
             </Link>
           </div>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="max-w-6xl mx-auto px-5 pt-14 md:pt-24 pb-20 grid lg:grid-cols-[1.1fr_1fr] gap-14 items-center">
-        <div>
-          <SectionLabel>For cafes, bakeries, salons &amp; barbers</SectionLabel>
-          <h1 className="font-display text-[54px] leading-[0.98] md:text-[80px] xl:text-[88px] tracking-[-0.02em]">
-            The punch card,
-            <br />
-            <em className="text-[var(--color-stamp)]">without the paper.</em>
-          </h1>
-          <p className="mt-7 text-[18px] md:text-[20px] leading-relaxed text-[var(--color-muted)] max-w-[520px]">
-            Customers scan a QR by your register and your stamp card lands in their Apple Wallet. About ten seconds.
-            No app, no signup form. Your cashier stamps it with any phone.
-          </p>
-          <div className="mt-9 flex flex-col sm:flex-row gap-3">
-            <Link href="/login" className="h-14 px-7 rounded-full bg-[var(--color-stamp)] text-white text-[17px] font-medium inline-flex items-center justify-center gap-2 hover:bg-[var(--color-stamp-dark)] transition-colors">
-              Start a free 30-day trial <ArrowRight size={18} />
-            </Link>
-            <a href="#counter" className="h-14 px-7 rounded-full border border-black/20 text-[17px] inline-flex items-center justify-center gap-2 hover:bg-black/[0.04]">
-              See it at the counter <ArrowDown size={18} />
-            </a>
-          </div>
-          <p className="mt-5 text-[14px] text-[var(--color-muted)]">
-            $39 a month after that. No contract, no credit card to start.
-          </p>
+      <section className="max-w-6xl mx-auto px-5 pt-14 md:pt-20 pb-24 text-center">
+        <h1 className="font-display font-extrabold tracking-[-0.045em] leading-[0.9] text-[64px] sm:text-[96px] md:text-[128px]">
+          Regulars,
+          <br />
+          on <span className="text-[var(--color-stamp)]">repeat.</span>
+        </h1>
+        <p className="mt-7 text-[18px] md:text-[21px] leading-relaxed text-[var(--color-muted)] max-w-[620px] mx-auto">
+          A stamp card that lives in your customers&apos; Apple Wallet. One scan at the register to join. One scan from
+          your cashier to stamp. No app, no signup form.
+        </p>
+        <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center">
+          <Link
+            href="/demo"
+            className="h-14 px-8 rounded-full bg-[var(--color-stamp)] text-white text-[17px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-[var(--color-stamp-dark)] transition-colors"
+          >
+            Build my free demo card <ArrowRight size={18} />
+          </Link>
+          <a href="#how" className="h-14 px-8 rounded-full border border-black/15 text-[17px] inline-flex items-center justify-center hover:bg-black/[0.03]">
+            How it works
+          </a>
         </div>
+        <p className="mt-4 text-[14px] text-[var(--color-muted)]">$20 a month · 30 days free · no contract</p>
 
-        <div className="relative h-[600px] max-w-[500px] w-full mx-auto">
-          <span className="absolute left-0 top-10 font-display italic text-[22px] leading-tight text-[var(--color-muted)] -rotate-[4deg] max-w-[190px] hidden sm:block">
-            The old one. Usually lost by visit three.
-            <svg width="40" height="70" viewBox="0 0 40 70" className="mt-2 ml-6" aria-hidden="true">
-              <path d="M8 2 C 30 20, 28 45, 14 64" fill="none" stroke="currentColor" strokeWidth="1.5" />
-              <path d="M6 54 L14 65 L22 56" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-          </span>
-          <PaperPunchCard className="absolute -left-4 sm:left-0 top-[330px] sm:top-[250px] -rotate-[8deg]" />
-          <WalletPhone className="absolute right-0 top-0 rotate-[3deg]" />
+        <div className="relative max-w-[480px] mx-auto mt-20 text-left">
+          <WalletCard
+            name="Chai & Co"
+            reward="Free masala chai"
+            stampsRequired={8}
+            stamps={6}
+            bg="#22402f"
+            fg="#fbf6ea"
+            accent="#f1c26b"
+            member="Priya"
+            offer="Free cookie with any chai this Friday"
+            className="shadow-[0_50px_90px_-40px_rgba(0,0,0,0.55)]"
+          />
+          <RubberStamp className="absolute -right-2 sm:-right-14 -top-14 bg-white">Added in 10 sec</RubberStamp>
+          <div className="absolute -left-2 sm:-left-20 -bottom-16 rounded-2xl bg-white shadow-[0_12px_30px_-12px_rgba(0,0,0,0.35)] border border-black/5 px-4 py-3 flex gap-3 items-center">
+            <span className="w-8 h-8 rounded-[9px]" style={{ background: "#22402f" }} />
+            <span className="text-[13px] leading-snug">
+              <b>Chai &amp; Co</b>
+              <br />
+              Stamp added: 6/8
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* At the counter */}
-      <section id="counter" className="border-y border-black/10 bg-[var(--color-paper-deep)]">
+      {/* Steps */}
+      <section id="how" className="border-y border-black/[0.08]">
+        <div className="max-w-6xl mx-auto px-5 py-16 grid md:grid-cols-3 gap-10">
+          {steps.map(([t, d]) => (
+            <div key={t}>
+              <div className="font-mono text-[13px] tracking-[0.06em] uppercase text-[var(--color-stamp)]">{t}</div>
+              <p className="mt-3 text-[19px] leading-snug">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Receipt */}
+      <section className="bg-[var(--color-paper-deep)]">
         <div className="max-w-6xl mx-auto px-5 py-24 grid lg:grid-cols-2 gap-16 items-center">
           <div>
-            <SectionLabel>At the counter</SectionLabel>
-            <h2 className="font-display text-[44px] md:text-[64px] leading-[1] tracking-[-0.01em]">
-              Ten seconds while they wait for their order.
-            </h2>
-            <div className="mt-8 space-y-6 text-[17px] leading-relaxed max-w-[480px]">
-              <p>
-                <b>They scan.</b> A small stand by your register says “Scan for your rewards card.” Their camera opens a
-                page with your logo and one field.
-              </p>
-              <p>
-                <b>They tap Add.</b> Apple Wallet slides up with your card. One more tap and it&rsquo;s saved next to their
-                credit cards, where they&rsquo;ll see it every time they pay.
-              </p>
-              <p>
-                <b>You stamp.</b> Next visit, your cashier scans the card with the shop phone. The stamp shows up on their
-                card a second later, with a little notice on their screen.
-              </p>
-            </div>
+            <Label>At the counter</Label>
+            <h2 className={h2}>Ten seconds while they wait for their order.</h2>
+            <p className="mt-7 text-[18px] leading-relaxed text-[var(--color-muted)] max-w-[480px]">
+              Joining happens in the time it takes to steam milk. Every visit after that is one scan from your cashier, and
+              the stamp shows up on their phone a second later.
+            </p>
           </div>
           <SignupReceipt />
         </div>
@@ -192,148 +221,169 @@ export default function LandingPage() {
 
       {/* Ledger */}
       <section className="max-w-6xl mx-auto px-5 py-24">
-        <SectionLabel>Why switch</SectionLabel>
-        <h2 className="font-display text-[44px] md:text-[64px] leading-[1] tracking-[-0.01em] max-w-[760px]">
-          Everything the paper card was supposed to do.
-        </h2>
-        <div className="mt-12 border-t border-black/80">
-          <div className="hidden md:grid grid-cols-[1fr_1fr_1.2fr] py-3 font-mono text-[12px] tracking-[0.14em] uppercase text-[var(--color-muted)] border-b border-black/15">
+        <Label>Why switch</Label>
+        <h2 className={`${h2} max-w-[760px]`}>Everything the paper card was supposed to do.</h2>
+        <div className="mt-12 border-t-2 border-[var(--color-ink)]">
+          <div className="hidden md:grid grid-cols-[1fr_1fr_1.2fr] py-3 font-mono text-[12px] tracking-[0.08em] uppercase text-[var(--color-muted)] border-b border-black/10">
             <span />
             <span>Paper card</span>
             <span className="text-[var(--color-ink)]">LocalBoost</span>
           </div>
           {ledger.map(([what, paper, lb]) => (
-            <div key={what} className="grid md:grid-cols-[1fr_1fr_1.2fr] gap-1 md:gap-0 py-5 border-b border-black/15 items-baseline">
-              <span className="text-[15px] font-medium">{what}</span>
+            <div key={what} className="grid md:grid-cols-[1fr_1fr_1.2fr] gap-1 md:gap-0 py-5 border-b border-black/10 items-baseline">
+              <span className="text-[15px] text-[var(--color-muted)]">{what}</span>
               <span className="text-[16px] text-[var(--color-muted)] line-through decoration-black/30">{paper}</span>
-              <span className="text-[18px] md:text-[20px] font-display">{lb}</span>
+              <span className="text-[18px] md:text-[20px] font-semibold tracking-[-0.01em]">{lb}</span>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Demo band */}
+      <section className="bg-[var(--color-paper-deep)] border-y border-black/[0.06]">
+        <div className="max-w-6xl mx-auto px-5 py-24 grid lg:grid-cols-2 gap-14 items-center">
+          <div>
+            <Label>Free demo · about a minute</Label>
+            <h2 className={h2}>
+              Your shop.
+              <br />
+              Your card.
+              <br />
+              Your numbers.
+            </h2>
+            <p className="mt-7 text-[18px] leading-relaxed text-[var(--color-muted)] max-w-[480px]">
+              Find your shop, see your card in your colors, add it to your own Wallet, and get an estimate of what it could
+              bring back each month, with the math shown.
+            </p>
+          </div>
+          <Link href="/demo" className="block rounded-[24px] bg-[var(--color-ink)] text-white p-7 md:p-8 group">
+            <div className="text-[13px] text-white/60">Search your shop</div>
+            <div className="mt-2 h-14 rounded-2xl bg-white/[0.08] flex items-center gap-3 px-4 text-[17px]">
+              <Search size={18} className="text-white/60" /> Chai &amp; Co, Edison
+            </div>
+            <div className="mt-2 rounded-2xl bg-white/[0.08] px-4 py-3.5 text-[15px] leading-snug">
+              <b>Chai &amp; Co</b>
+              <br />
+              <span className="text-white/60">Oak Tree Rd · Cafe</span>
+            </div>
+            <div className="mt-5 h-14 rounded-full bg-[var(--color-stamp)] flex items-center justify-center gap-2 text-[17px] font-semibold group-hover:bg-[var(--color-stamp-dark)] transition-colors">
+              Build my free demo card <ArrowRight size={18} />
+            </div>
+          </Link>
         </div>
       </section>
 
       {/* Owner side */}
-      <section className="bg-[var(--color-ink)] text-[var(--color-paper)]">
-        <div className="max-w-6xl mx-auto px-5 py-24 grid lg:grid-cols-[1fr_1fr] gap-16 items-center">
-          <div className="order-2 lg:order-1 flex justify-center">
-            <StamperPhone className="rotate-[-2deg]" />
-          </div>
-          <div className="order-1 lg:order-2">
-            <div className="font-mono text-[12px] tracking-[0.18em] uppercase text-[#f1a08f] mb-4">Your side of the counter</div>
-            <h2 className="font-display text-[44px] md:text-[64px] leading-[1] tracking-[-0.01em]">
-              Nothing new to learn at the register.
-            </h2>
-            <ul className="mt-10 space-y-6 text-[17px] leading-relaxed text-[var(--color-paper)]/80 max-w-[480px]">
-              <li className="border-l-2 border-[var(--color-stamp)] pl-5">
-                <b className="text-[var(--color-paper)]">The stamper runs on any phone.</b> Point, tap Add stamp, done. No
-                scanner to buy, nothing to install on your POS.
-              </li>
-              <li className="border-l-2 border-[var(--color-stamp)] pl-5">
-                <b className="text-[var(--color-paper)]">Slow Tuesday? Send an offer.</b> Change one line on your card and
-                every member sees it on their lock screen.
-              </li>
-              <li className="border-l-2 border-[var(--color-stamp)] pl-5">
-                <b className="text-[var(--color-paper)]">See who&rsquo;s coming back.</b> Members, stamps, rewards and your
-                repeat rate on one screen, in plain numbers.
-              </li>
-            </ul>
-          </div>
+      <section className="max-w-6xl mx-auto px-5 py-24 grid lg:grid-cols-2 gap-16 items-center">
+        <div className="flex justify-center order-2 lg:order-1">
+          <StamperPhone className="rotate-[-2deg]" />
+        </div>
+        <div className="order-1 lg:order-2">
+          <Label>Your side of the counter</Label>
+          <h2 className={h2}>Nothing new to learn at the register.</h2>
+          <ul className="mt-10 space-y-7 text-[17px] leading-relaxed text-[var(--color-muted)] max-w-[480px]">
+            <li>
+              <b className="block text-[var(--color-ink)] text-[19px]">The stamper runs on any phone.</b>
+              Point, tap Add stamp, done. No scanner to buy, nothing to install on your POS.
+            </li>
+            <li>
+              <b className="block text-[var(--color-ink)] text-[19px]">Slow Tuesday? Send an offer.</b>
+              Change one line on your card and every member sees it on their lock screen.
+            </li>
+            <li>
+              <b className="block text-[var(--color-ink)] text-[19px]">See who&apos;s coming back.</b>
+              Members, stamps, rewards and your repeat rate on one screen, in plain numbers.
+            </li>
+          </ul>
         </div>
       </section>
 
       {/* Questions */}
-      <section id="questions" className="max-w-6xl mx-auto px-5 py-24 grid lg:grid-cols-[0.8fr_1.2fr] gap-12">
-        <div className="lg:sticky lg:top-24 self-start">
-          <SectionLabel>Owner questions</SectionLabel>
-          <h2 className="font-display text-[44px] md:text-[60px] leading-[1] tracking-[-0.01em]">What owners ask us first.</h2>
-          <p className="mt-6 text-[17px] text-[var(--color-muted)] leading-relaxed max-w-[360px]">
-            Straight answers, before you spend a minute on a call. If yours isn&apos;t here, ask us when we stop by.
-          </p>
-        </div>
-        <div className="space-y-12">
-          {faqGroups.map((g) => (
-            <div key={g.label}>
-              <div className="font-mono text-[12px] tracking-[0.16em] uppercase text-[var(--color-muted)] pb-3 border-b border-black/80">
-                {g.label}
+      <section id="questions" className="border-t border-black/[0.08]">
+        <div className="max-w-6xl mx-auto px-5 py-24 grid lg:grid-cols-[0.8fr_1.2fr] gap-12">
+          <div className="lg:sticky lg:top-24 self-start">
+            <Label>Owner questions</Label>
+            <h2 className={h2}>What owners ask us first.</h2>
+            <p className="mt-6 text-[17px] text-[var(--color-muted)] leading-relaxed max-w-[360px]">
+              Straight answers, before you spend a minute on a call. If yours isn&apos;t here, ask us when we stop by.
+            </p>
+          </div>
+          <div className="space-y-12">
+            {faqGroups.map((g) => (
+              <div key={g.label}>
+                <div className="font-mono text-[12px] tracking-[0.08em] uppercase text-[var(--color-muted)] pb-3 border-b-2 border-[var(--color-ink)]">
+                  {g.label}
+                </div>
+                {g.items.map(([q, a]) => (
+                  <details key={q} className="group border-b border-black/10">
+                    <summary className="list-none cursor-pointer py-5 flex items-start justify-between gap-6 text-[18px] md:text-[19px] font-medium">
+                      {q}
+                      <Plus size={20} className="mt-1 shrink-0 transition-transform group-open:rotate-45 text-[var(--color-stamp)]" />
+                    </summary>
+                    <p className="pb-6 -mt-1 text-[16px] leading-relaxed text-[var(--color-muted)] max-w-[620px]">{a}</p>
+                  </details>
+                ))}
               </div>
-              {g.items.map(([q, a]) => (
-                <details key={q} className="group border-b border-black/15">
-                  <summary className="list-none cursor-pointer py-5 flex items-start justify-between gap-6 text-[18px] md:text-[19px] font-medium">
-                    {q}
-                    <Plus size={20} className="mt-1 shrink-0 transition-transform group-open:rotate-45 text-[var(--color-stamp)]" />
-                  </summary>
-                  <p className="pb-6 -mt-1 text-[16px] leading-relaxed text-[var(--color-muted)] max-w-[620px]">{a}</p>
-                </details>
-              ))}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="border-t border-black/10 bg-[var(--color-paper-deep)]">
-        <div className="max-w-6xl mx-auto px-5 py-24 grid lg:grid-cols-2 gap-14 items-center">
-          <div>
-            <SectionLabel>Pricing</SectionLabel>
-            <h2 className="font-display text-[44px] md:text-[64px] leading-[1] tracking-[-0.01em]">
-              One price. Everything included.
-            </h2>
-            <p className="mt-6 text-[17px] text-[var(--color-muted)] leading-relaxed max-w-[460px]">
-              Try it free for 30 days. If your regulars aren&apos;t coming back more, take the stand off the counter and
-              you owe nothing.
-            </p>
-          </div>
-          <div className="relative">
-            <div className="rounded-[20px] bg-[var(--color-receipt)] border border-black/15 p-8 md:p-10">
-              <div className="flex items-end gap-2">
-                <span className="font-display text-[96px] leading-[0.8]">$39</span>
-                <span className="text-[16px] text-[var(--color-muted)] pb-2">a month, one location</span>
-              </div>
-              <ul className="mt-8 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[16px]">
-                {[
-                  "Apple Wallet card",
-                  "Unlimited members",
-                  "Stamper on any phone",
-                  "Lock-screen offers",
-                  "Printed QR stand",
-                  "Set up in person",
-                ].map((f) => (
-                  <li key={f} className="flex gap-2.5 items-baseline">
-                    <span className="w-2 h-2 rounded-full bg-[var(--color-stamp)] shrink-0 translate-y-[-2px]" />
-                    {f}
-                  </li>
-                ))}
+      <section id="pricing" className="bg-[var(--color-paper-deep)] border-t border-black/[0.06]">
+        <div className="max-w-6xl mx-auto px-5 py-24">
+          <Label>Pricing</Label>
+          <h2 className={`${h2} max-w-[700px]`}>Two plans. Both free for 30 days.</h2>
+          <div className="mt-12 grid md:grid-cols-2 gap-4">
+            <div className="rounded-[24px] bg-white border-[1.5px] border-black/10 p-8 md:p-10 flex flex-col">
+              <div className="text-[15px] text-[var(--color-muted)]">One shop</div>
+              <div className="font-display font-extrabold tracking-[-0.04em] text-[96px] leading-none mt-2">$20</div>
+              <div className="text-[15px] text-[var(--color-muted)]">a month</div>
+              <ul className="mt-8 space-y-2.5 text-[16px] flex-1">
+                <Bullet>Apple Wallet card</Bullet>
+                <Bullet>Unlimited members and stamps</Bullet>
+                <Bullet>Stamper on any phone</Bullet>
+                <Bullet>Lock-screen offers</Bullet>
+                <Bullet>Printed QR stand, set up in person</Bullet>
               </ul>
-              <Link href="/login" className="mt-9 h-14 rounded-full bg-[var(--color-ink)] text-[var(--color-paper)] text-[17px] font-medium flex items-center justify-center gap-2">
-                Start your free month <ArrowRight size={18} />
+              <Link href="/demo" className="mt-9 h-14 rounded-full bg-[var(--color-ink)] text-white text-[17px] font-semibold flex items-center justify-center gap-2">
+                Start with a free demo <ArrowRight size={18} />
               </Link>
-              <p className="mt-4 text-[14px] text-[var(--color-muted)] text-center">
-                Up to three locations: $69 a month.
-              </p>
             </div>
-            <RubberStamp className="absolute -top-12 -right-3 md:-right-8 bg-[var(--color-paper-deep)]/60">
-              Founding shop · $29 for life
-            </RubberStamp>
+            <div className="rounded-[24px] bg-[var(--color-stamp)] text-white p-8 md:p-10 flex flex-col">
+              <div className="text-[15px] text-white/85">Several locations</div>
+              <div className="font-display font-extrabold tracking-[-0.04em] text-[96px] leading-none mt-2">$35</div>
+              <div className="text-[15px] text-white/85">a month</div>
+              <ul className="mt-8 space-y-2.5 text-[16px] flex-1">
+                <Bullet light>Everything in one shop</Bullet>
+                <Bullet light>Every location on one plan</Bullet>
+                <Bullet light>A stamper at each register</Bullet>
+                <Bullet light>Members and results across locations</Bullet>
+              </ul>
+              <Link href="/demo" className="mt-9 h-14 rounded-full bg-white text-[var(--color-ink)] text-[17px] font-semibold flex items-center justify-center gap-2">
+                Start with a free demo <ArrowRight size={18} />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Closing */}
-      <section className="bg-[var(--color-stamp)] text-white">
-        <div className="max-w-6xl mx-auto px-5 py-20 flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <h2 className="font-display text-[44px] md:text-[72px] leading-[0.98] max-w-[720px]">
-            Put your card in their pocket this week.
-          </h2>
-          <Link href="/login" className="h-14 px-7 rounded-full bg-white text-[var(--color-ink)] text-[17px] font-medium inline-flex items-center justify-center gap-2 shrink-0">
-            Start free <ArrowRight size={18} />
-          </Link>
-        </div>
+      <section className="max-w-6xl mx-auto px-5 py-24 flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <h2 className="font-display font-extrabold tracking-[-0.045em] leading-[0.92] text-[52px] md:text-[88px] max-w-[760px]">
+          See your card <span className="text-[var(--color-stamp)]">before</span> you pay a cent.
+        </h2>
+        <Link href="/demo" className="h-14 px-8 rounded-full bg-[var(--color-stamp)] text-white text-[17px] font-semibold inline-flex items-center justify-center gap-2 shrink-0">
+          Build my free demo card <ArrowRight size={18} />
+        </Link>
       </section>
 
-      <footer className="max-w-6xl mx-auto px-5 py-10 flex flex-col sm:flex-row gap-4 justify-between text-[14px] text-[var(--color-muted)]">
-        <Logo size={24} />
-        <span>Loyalty cards for local shops · Set up in person in central New Jersey</span>
-        <Link href="/login" className="hover:text-[var(--color-ink)]">Owner sign in</Link>
+      <footer className="border-t border-black/[0.08]">
+        <div className="max-w-6xl mx-auto px-5 py-10 flex flex-col sm:flex-row gap-4 justify-between text-[14px] text-[var(--color-muted)]">
+          <Logo size={24} />
+          <span>Loyalty cards for local shops · Set up in person in central New Jersey</span>
+          <Link href="/login" className="hover:text-[var(--color-ink)]">Owner sign in</Link>
+        </div>
       </footer>
     </div>
   );

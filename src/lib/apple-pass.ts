@@ -41,7 +41,7 @@ function hexToRgb(hex: string): string {
 }
 
 /** Builds and signs a store card for one customer. */
-export function buildApplePass(b: PassBundle): Buffer {
+export function buildApplePass(b: PassBundle, opts: { demo?: boolean } = {}): Buffer {
   const ready = b.stamps >= b.stamps_required;
   const backFields: { key: string; label: string; value: string; attributedValue?: string }[] = [
     {
@@ -64,15 +64,22 @@ export function buildApplePass(b: PassBundle): Buffer {
     label: "Your card online",
     value: `${appUrl()}/c/${b.id}?t=${b.auth_token}`,
   });
+  if (opts.demo) {
+    backFields.length = 0;
+    backFields.push({
+      key: "demo",
+      label: "Demo card",
+      value: `This is a preview of ${b.business_name}'s loyalty card, made with LocalBoost. Customers get the same card by scanning a QR at your register.`,
+    });
+  }
   backFields.push({ key: "powered", label: "", value: "Loyalty card by LocalBoost" });
 
   const passJson = {
     formatVersion: 1,
     passTypeIdentifier: passTypeId(),
     teamIdentifier: process.env.APPLE_TEAM_ID,
-    serialNumber: b.id,
-    authenticationToken: b.auth_token,
-    webServiceURL: `${appUrl()}/api/wallet/apple`,
+    serialNumber: opts.demo ? `demo-${b.id}` : b.id,
+    ...(opts.demo ? {} : { authenticationToken: b.auth_token, webServiceURL: `${appUrl()}/api/wallet/apple` }),
     organizationName: b.business_name,
     description: `${b.business_name} loyalty card`,
     logoText: b.business_name,

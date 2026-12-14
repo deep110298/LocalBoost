@@ -75,8 +75,27 @@ You need an Apple Developer Program membership.
 | `APPLE_PASS_KEY_PASSPHRASE` | the key passphrase from step 4 (Sensitive) |
 | `APPLE_WWDR_CERT` | base64 of `wwdr.pem` |
 
+| `GOOGLE_MAPS_API_KEY` | Google Cloud key with **Places API (New)** enabled (free demo shop search) |
+| `ANTHROPIC_API_KEY` | optional: lets Claude pick each demo card's colors and reward and write the note |
+
 Until the `APPLE_*` values are set, iPhones get the web card instead of the
 Wallet sheet; everything else works.
+
+## Free demo and leads
+
+`/demo` asks for the owner's name, email and phone, finds their shop with
+Google Places (or lets them type it), builds their card, lets them add it to
+their own Apple Wallet and shows an estimate (`src/lib/estimate.ts`, every
+assumption listed on the page). Each demo is saved in `demo_leads`.
+
+To see leads in your dashboard (Settings → Demo leads), add your sign-in
+email once in the Supabase SQL editor:
+
+```sql
+insert into lb_admins (email) values ('you@example.com');
+```
+
+Without `GOOGLE_MAPS_API_KEY`, owners type their shop name and type instead.
 
 ## 4. Test on a real iPhone
 
@@ -106,4 +125,4 @@ deployed preview, not localhost.
 - Google Wallet (Android gets the web card for now)
 - Separate staff logins (staff use the owner's sign-in on the shop phone)
 - Rate limiting on the join endpoint
-- Billing (plans are shown; payment is collected manually for now)
+- Billing ($20 one shop / $35 several locations are shown; payment is collected manually for now)

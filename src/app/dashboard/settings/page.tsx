@@ -1,4 +1,5 @@
-import { Mail } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Inbox, Mail } from "lucide-react";
 import { getShop } from "@/lib/shop";
 import SignOutButton from "./sign-out-button";
 import PlanSection from "./plan-section";
@@ -6,7 +7,8 @@ import PlanSection from "./plan-section";
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const { user, shop } = await getShop();
+  const { supabase, user, shop } = await getShop();
+  const { data: admin } = await supabase.from("lb_admins").select("email").limit(1);
   return (
     <div>
       <h1 className="text-[28px] font-bold tracking-tight mb-5">Settings</h1>
@@ -21,6 +23,14 @@ export default async function SettingsPage() {
           </div>
         </div>
       </div>
+
+      {admin?.length ? (
+        <Link href="/dashboard/leads" className="card p-4 mb-6 flex items-center gap-4">
+          <Inbox size={22} style={{ color: "var(--color-chili)" }} />
+          <span className="flex-1 text-[16px] font-medium">Demo leads</span>
+          <ChevronRight size={18} className="text-stone-300" />
+        </Link>
+      ) : null}
 
       <PlanSection businessId={shop.id} createdAt={shop.created_at} />
 

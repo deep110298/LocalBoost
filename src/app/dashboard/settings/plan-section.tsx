@@ -13,19 +13,19 @@ const PLANS: {
   highlight?: boolean;
 }[] = [
   {
-    id: "local",
-    name: "Local",
-    price: 39,
-    tagline: "One shop",
+    id: "one_shop",
+    name: "One shop",
+    price: 20,
+    tagline: "One location",
     features: ["Apple Wallet card", "Unlimited members", "Staff stamper", "Lock-screen offers", "Printed QR stand"],
     highlight: true,
   },
   {
-    id: "local_plus",
-    name: "Local Plus",
-    price: 69,
-    tagline: "Up to 3 locations",
-    features: ["Everything in Local", "Up to 3 locations", "Unlimited offers", "Priority setup help"],
+    id: "several",
+    name: "Several locations",
+    price: 35,
+    tagline: "Every location, one plan",
+    features: ["Everything in One shop", "Every location on one plan", "A stamper at each register"],
   },
 ];
 
@@ -71,7 +71,7 @@ export default function PlanSection({
       <div className="card p-4 mb-3 flex items-center gap-4">
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-          style={{ background: "rgba(200,50,30,0.09)" }}
+          style={{ background: "rgba(224,64,42,0.09)" }}
         >
           <CreditCard size={22} style={{ color: "var(--color-chili)" }} strokeWidth={2} />
         </div>

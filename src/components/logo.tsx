@@ -4,8 +4,8 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
       <rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor" />
-      <circle cx="11" cy="16" r="4.2" fill="#c8321e" />
-      <circle cx="21" cy="16" r="4.2" fill="none" stroke="#f3ede2" strokeWidth="1.6" strokeDasharray="2.2 2" />
+      <circle cx="11" cy="16" r="4.2" fill="#e0402a" />
+      <circle cx="21" cy="16" r="4.2" fill="none" stroke="#ffffff" strokeWidth="1.6" strokeDasharray="2.2 2" />
     </svg>
   );
 }

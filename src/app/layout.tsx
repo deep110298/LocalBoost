@@ -16,16 +16,14 @@ const geistMono = localFont({
   weight: "100 900",
   display: "swap",
 });
-const instrumentSerif = localFont({
-  src: [
-    { path: "../fonts/InstrumentSerif-Regular.woff2", style: "normal", weight: "400" },
-    { path: "../fonts/InstrumentSerif-Italic.woff2", style: "italic", weight: "400" },
-  ],
-  variable: "--font-instrument-serif",
+const bricolage = localFont({
+  src: "../fonts/BricolageGrotesque-Variable.woff2",
+  variable: "--font-bricolage",
+  weight: "200 800",
   display: "swap",
 });
 
-const title = "LocalBoost — the punch card, without the paper";
+const title = "LocalBoost — regulars, on repeat";
 const description =
   "Customers scan a QR by your register and your stamp card lands in their Apple Wallet in about ten seconds. No app, no signup.";
 
@@ -48,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

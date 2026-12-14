@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function UnsubscribePage() {
   return (
-    <main className="min-h-screen bg-[#f3ede2] flex flex-col items-center justify-center px-6 text-center">
+    <main className="min-h-screen bg-white flex flex-col items-center justify-center px-6 text-center">
       <Link href="/" className="mb-8" aria-label="LocalBoost home">
         <Logo size={36} />
       </Link>
@@ -26,7 +26,7 @@ export default function UnsubscribePage() {
       </p>
       <Link
         href="/"
-        className="bg-[#c8321e] text-white font-semibold px-6 py-3 rounded-xl hover:bg-[#9c2414] transition-colors"
+        className="bg-[#e0402a] text-white font-semibold px-6 py-3 rounded-xl hover:bg-[#b8301d] transition-colors"
       >
         Back to LocalBoost
       </Link>
