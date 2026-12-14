@@ -158,3 +158,10 @@ body {
     animation: none;
   }
 }
+
+/* Printing the QR stand: hide app chrome, keep colors */
+@media print {
+  header, nav, .tab-bar { display: none !important; }
+  body { background: #fff !important; }
+  #stand { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

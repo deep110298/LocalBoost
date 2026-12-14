@@ -18,11 +18,11 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "LocalBoost — Your business's online presence, on autopilot",
-  description: "Review inbox, Google Business autopilot, competitor watch, and visibility score for local businesses.",
+  title: "LocalBoost — Apple Wallet loyalty cards for local shops",
+  description: "A QR stand at your register puts your stamp card in customers' Apple Wallet in seconds. No app, no signup.",
   openGraph: {
-    title: "LocalBoost — Your business's online presence, on autopilot",
-    description: "We build websites, handle reviews & bookings for local businesses. 30-day free trial.",
+    title: "LocalBoost — Apple Wallet loyalty cards for local shops",
+    description: "Stamp cards in Apple Wallet for local shops. No app, no signup. 30-day free trial.",
     url: "https://www.localboost.site",
     siteName: "LocalBoost",
     images: [
@@ -38,8 +38,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "LocalBoost — Your business's online presence, on autopilot",
-    description: "We build websites, handle reviews & bookings for local businesses. 30-day free trial.",
+    title: "LocalBoost — Apple Wallet loyalty cards for local shops",
+    description: "Stamp cards in Apple Wallet for local shops. No app, no signup. 30-day free trial.",
     images: ["https://www.localboost.site/logo-v2.webp"],
   },
 };

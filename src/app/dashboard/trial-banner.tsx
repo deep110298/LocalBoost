@@ -39,7 +39,7 @@ export default function TrialBanner() {
         <div className="flex-1 min-w-0">
           <div className="text-[15px] font-semibold">Your free trial has ended</div>
           <div className="text-[13px] opacity-90">
-            Pick a plan to keep your website, menu, and orders running.
+            Pick a plan to keep your loyalty cards working.
           </div>
         </div>
         <span className="text-[14px] font-semibold underline underline-offset-2 shrink-0">

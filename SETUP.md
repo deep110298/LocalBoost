@@ -1,117 +1,109 @@
-# LocalBoost — Setup (for when you're back)
+# LocalBoost — setup
 
-## What's done
+LocalBoost is an Apple Wallet loyalty card for local shops. A QR stand at the
+register opens `/j/<shop>`; the customer types a first name and the signed
+`.pkpass` opens the "Add to Apple Wallet" sheet. Staff stamp cards from
+`/dashboard/stamp`, and every stamp updates the card on the customer's phone.
 
-- ✅ Next.js 16 + TypeScript + Tailwind scaffold
-- ✅ Supabase client wired (`src/lib/supabase.ts`, `src/lib/supabase-server.ts`)
-- ✅ Database schema (`supabase/schema.sql`) — 5 tables with RLS
-- ✅ Landing page with pricing (`src/app/page.tsx`)
-- ✅ Dashboard: Overview, Review Inbox, Posts, Competitors, Settings
-- ✅ API routes: `GET /api/reviews`, `POST /api/reviews/draft`
-- ✅ Google Business Profile integration: OAuth connect flow, location picker, review sync (`POST /api/reviews/sync`), reply posting (`POST /api/reviews/reply`) — `src/lib/google.ts` + 6 routes + Settings connect button
-- ✅ Ordering + website: public restaurant site (`/s/[slug]`) with menu, cart, checkout (pay at pickup); Menu editor page; Orders inbox page with live polling + status updates; tables `menu_categories`, `menu_items`, `orders` + `businesses.slug` (migration `002_ordering.sql`)
-- ✅ TypeScript compiles clean
-- ✅ Supabase project `localboost` created + connected
+## How it fits together
 
-## What you need to do (5 min)
+| Piece | Where |
+| --- | --- |
+| Join page (what the QR opens) | `src/app/j/[slug]` |
+| Creates the card, returns the `.pkpass` | `src/app/api/join/[slug]/route.ts` |
+| Web card fallback (Android, or before Apple certs) | `src/app/c/[id]` |
+| Pass signing + APNs push | `src/lib/apple-pass.ts` |
+| Apple's pass web service (register, updates, latest pass) | `src/app/api/wallet/apple/v1/[...path]/route.ts` |
+| Staff stamper (camera QR scan + search by name) | `src/app/dashboard/stamp` |
+| Card designer, offers, review link | `src/app/dashboard/card`, `src/app/api/program` |
+| Printable QR stand | `src/app/dashboard/qr` |
+| Database (tables, RLS, `lb_*` functions) | `supabase/schema.sql` |
 
-### 1. Run the database schema
-DONE 2026-10-09 — ran via browser in the Supabase SQL editor (user signed in via takeover). DB was fresh, so the full schema.sql ran: all 9 tables exist (businesses, reviews, gmb_posts, competitors, competitor_snapshots, google_connections, menu_categories, menu_items, orders) with RLS policies.
+Public routes use only the anon key. They go through `SECURITY DEFINER`
+functions that check each card's own secret token, so no service-role key is
+needed in the app.
 
-### 2. Add your anon key
-1. Supabase dashboard → Project Settings → API
-2. Copy the "anon public" key
-3. Paste it into `.env.local` replacing `PASTE_ANON_KEY_HERE`
+## 1. Supabase (free plan)
 
-### 3. Run it
+Project `localboost` (ref `ksuyzdqqqheypdbjijfw`, us-east-1) already has
+`supabase/schema.sql` applied.
+
+In the Supabase dashboard → Authentication → URL Configuration:
+
+- **Site URL:** `https://www.localboost.site`
+- **Redirect URLs:** add `https://www.localboost.site/auth/callback`,
+  `https://*-deep110298s-projects.vercel.app/auth/callback` and
+  `http://localhost:3000/auth/callback`
+
+Free-plan note: projects pause after a week with no activity. Open the
+dashboard once to wake it if that happens.
+
+## 2. Apple Wallet certificates (one time)
+
+You need an Apple Developer Program membership.
+
+1. developer.apple.com → Certificates, IDs & Profiles → Identifiers → **+** →
+   **Pass Type IDs**. Use `pass.site.localboost.loyalty`.
+2. Open it → **Create Certificate**. Make a CSR on a Mac (Keychain Access →
+   Certificate Assistant → Request a Certificate from a Certificate Authority →
+   Saved to disk), upload it, download `pass.cer`.
+3. Double-click `pass.cer` so it lands in Keychain, then export it with its
+   private key as `pass.p12` (set a password).
+4. Convert to PEM:
+   ```bash
+   openssl pkcs12 -in pass.p12 -clcerts -nokeys -out pass-cert.pem -legacy
+   openssl pkcs12 -in pass.p12 -nocerts -out pass-key.pem -legacy   # asks for a key passphrase
+   ```
+5. Download Apple's **WWDR intermediate certificate G4** from
+   apple.com/certificateauthority and convert it:
+   ```bash
+   openssl x509 -inform der -in AppleWWDRCAG4.cer -out wwdr.pem
+   ```
+6. Base64 each PEM onto one line for Vercel: `base64 -i pass-cert.pem | tr -d '\n'`
+
+## 3. Vercel environment variables
+
+| Name | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://ksuyzdqqqheypdbjijfw.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API → anon key |
+| `NEXT_PUBLIC_APP_URL` | `https://www.localboost.site` (must be https for Wallet updates) |
+| `APPLE_PASS_TYPE_ID` | `pass.site.localboost.loyalty` |
+| `APPLE_TEAM_ID` | your 10-character Team ID (Membership page) |
+| `APPLE_PASS_CERT` | base64 of `pass-cert.pem` (mark Sensitive) |
+| `APPLE_PASS_KEY` | base64 of `pass-key.pem` (mark Sensitive) |
+| `APPLE_PASS_KEY_PASSPHRASE` | the key passphrase from step 4 (Sensitive) |
+| `APPLE_WWDR_CERT` | base64 of `wwdr.pem` |
+
+Until the `APPLE_*` values are set, iPhones get the web card instead of the
+Wallet sheet; everything else works.
+
+## 4. Test on a real iPhone
+
+1. Sign in at `/login`, open **Card**, set name, reward and colors, save.
+2. Open **QR stand**, scan it with an iPhone → type a name → Add.
+3. On another phone (or the same), open **Stamp**, scan the card in Wallet,
+   tap **Add stamp**. The card should update within a few seconds with a
+   "Stamp added" notice.
+4. Change **Latest offer** on the Card page and save: members get it on the
+   lock screen.
+
+If updates don't arrive, check Vercel logs for `[apns]` and `[wallet log]`
+lines; Wallet posts its own errors to `/api/wallet/apple/v1/log`.
+
+## Local development
+
 ```bash
-cd ~/workspace/localboost
+cp .env.example .env.local   # fill in the values
+npm install
 npm run dev
 ```
-Open http://localhost:3000
+Wallet can only reach an https `webServiceURL`, so test pass updates on a
+deployed preview, not localhost.
 
-## Production deploy (Vercel)
+## Not built yet
 
-The local VM can't run `next build` (Turbopack bus-errors in this constrained
-environment — not a code problem). Production builds run on Vercel instead.
-
-### One-time setup (you)
-1. **Supabase anon key**: Supabase dashboard → Project Settings → API → copy the
-   "anon public" key into `.env.local` (replacing `PASTE_ANON_KEY_HERE`). The app
-   cannot talk to the database without this.
-2. **Vercel token**: vercel.com/account/tokens → create a token, paste it in chat
-   for one-time deploy use (it's used once via CLI and never stored).
-3. **Google Cloud** (for the Google Business integration): follow the
-   "Google Business Profile connection" section above, and add the production
-   redirect URI `https://<your-vercel-url>/api/google/callback` to the OAuth client.
-
-### Deploy (agent runs with your token)
-```bash
-cd ~/workspace/localboost
-npx vercel --token=$TOKEN --yes                    # first deploy
-npx vercel env add NEXT_PUBLIC_SUPABASE_URL production --token=$TOKEN
-npx vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY production --token=$TOKEN
-npx vercel env add NEXT_PUBLIC_APP_URL production --token=$TOKEN   # the vercel.app URL
-npx vercel --prod --token=$TOKEN                    # redeploy with env
-```
-
-## What's next (Phase 2)
-
-- [x] Google OAuth → Google Business Profile API connection (built 2026-10-09)
-- [x] Review sync (`POST /api/reviews/sync`)
-- [x] Post reply via Google API (`POST /api/reviews/reply`)
-- [ ] Muse API for real AI drafts (currently placeholder)
-- [ ] Google Business post publishing (`createLocalPost` helper ready in `src/lib/google.ts`)
-- [ ] Competitor auto-tracking via Places API
-- [ ] Stripe billing
-- [ ] Deploy to Vercel
-
-## Google Business Profile connection — setup (you need to do this)
-
-The code is built. Google requires setup in YOUR Google Cloud account:
-
-### 1. Create a Google Cloud project
-1. Go to console.cloud.google.com → create a project (e.g. `localboost`)
-
-### 2. Enable the APIs
-Enable all three in "APIs & Services → Library":
-- **My Business Account Management API** (accounts)
-- **My Business Business Information API** (locations)
-- **Google My Business API** (reviews + replies + posts, v4)
-
-### 3. Request API access (don't skip — quota is 0 until approved)
-Google gates the Business Profile APIs behind an access request. Enabling them is NOT enough — calls will fail with quota errors until Google approves you. In the Business Profile API docs, find **"Request access"** and submit the form for your project. Approval can take a few days.
-
-### 4. OAuth consent screen
-1. "APIs & Services → OAuth consent screen" → External
-2. Add scope: `https://www.googleapis.com/auth/business.manage`
-3. Add yourself as a test user (while the app is in Testing mode)
-
-### 5. OAuth client ID
-1. "Credentials → Create Credentials → OAuth client ID" → Web application
-2. Authorized redirect URI: `http://localhost:3000/api/google/callback`
-   (add your production URL's `/api/google/callback` when you deploy)
-3. Copy the Client ID + Client Secret into `.env.local`:
-   `GOOGLE_CLIENT_ID=...`, `GOOGLE_CLIENT_SECRET=...`
-4. Make sure `NEXT_PUBLIC_APP_URL=http://localhost:3000` (already in `.env.local`)
-
-### 6. Run the migration
-In Supabase SQL Editor, run `supabase/migrations/001_google_connections.sql`
-(fresh installs: it's already in `supabase/schema.sql`).
-For ordering/website tables, also run `supabase/migrations/002_ordering.sql`.
-
-### 7. Test the flow
-1. `npm run dev` → open the app → sign in
-2. Dashboard → Settings → **Connect** next to Google Business
-3. Grant access → pick the location → **Sync reviews now**
-4. Check the Reviews inbox
-
-### Notes on Google's quirks
-- Reviews/replies/posts still run on the legacy v4 API (`mybusiness.googleapis.com/v4`) — that's current as of 2026, not a bug in our code.
-- While your OAuth app is in **Testing** mode, refresh tokens expire after 7 days — you'll need to reconnect weekly during the beta. Publishing the app (requires Google verification for the `business.manage` scope) removes this.
-- Yelp is intentionally read-only/summary: their public API doesn't allow replies. Google is the deep integration.
-
-## Notes
-
-- `next build` hits a "Bus error" on this VM (Turbopack memory issue, not a code problem). `tsc --noEmit` passes clean. Build will work on Vercel.
-- The anon key is public-safe (it's in frontend JS by design). The service_role key stays server-only.
+- Google Wallet (Android gets the web card for now)
+- Separate staff logins (staff use the owner's sign-in on the shop phone)
+- Rate limiting on the join endpoint
+- Billing (plans are shown; payment is collected manually for now)

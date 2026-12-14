@@ -2,21 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  ReceiptText,
-  Inbox,
-  UtensilsCrossed,
-  Settings,
-} from "lucide-react";
+import { LayoutDashboard, ScanLine, Users, CreditCard, Settings } from "lucide-react";
 import { ChiliLogo } from "@/components/chili-logo";
 import TrialBanner from "./trial-banner";
 
 const tabs = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard, exact: true },
-  { href: "/dashboard/orders", label: "Orders", icon: ReceiptText },
-  { href: "/dashboard/reviews", label: "Reviews", icon: Inbox },
-  { href: "/dashboard/menu", label: "Menu", icon: UtensilsCrossed },
+  { href: "/dashboard/stamp", label: "Stamp", icon: ScanLine },
+  { href: "/dashboard/members", label: "Members", icon: Users },
+  { href: "/dashboard/card", label: "Card", icon: CreditCard },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 

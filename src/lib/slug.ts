@@ -15,6 +15,3 @@ export function makeSlug(name: string): string {
   return `${slugify(name)}-${rand}`;
 }
 
-export function formatCents(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
-}

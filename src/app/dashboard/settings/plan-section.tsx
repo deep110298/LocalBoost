@@ -13,26 +13,19 @@ const PLANS: {
   highlight?: boolean;
 }[] = [
   {
-    id: "starter",
-    name: "Starter",
-    price: 99,
-    tagline: "For getting started",
-    features: ["1 location", "Website creation + hosting", "Review inbox", "AI reply drafts"],
-  },
-  {
-    id: "growth",
-    name: "Growth",
-    price: 199,
-    tagline: "For growing fast",
-    features: ["Everything in Starter", "Commission-free ordering", "Autopilot Google posts", "Competitor watch"],
+    id: "local",
+    name: "Local",
+    price: 39,
+    tagline: "One shop",
+    features: ["Apple Wallet card", "Unlimited members", "Staff stamper", "Lock-screen offers", "Printed QR stand"],
     highlight: true,
   },
   {
-    id: "pro",
-    name: "Pro",
-    price: 299,
-    tagline: "For multiple spots",
-    features: ["Everything in Growth", "Up to 3 locations", "Review-request texts", "Menu concierge"],
+    id: "local_plus",
+    name: "Local Plus",
+    price: 69,
+    tagline: "Up to 3 locations",
+    features: ["Everything in Local", "Up to 3 locations", "Unlimited offers", "Priority setup help"],
   },
 ];
 
