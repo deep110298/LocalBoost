@@ -177,8 +177,8 @@ export default function LandingPage() {
                 page with your logo and one field.
               </p>
               <p>
-                <b>They tap Add.</b> Apple Wallet slides up with your card. One more tap and it's saved next to their
-                credit cards, where they'll see it every time they pay.
+                <b>They tap Add.</b> Apple Wallet slides up with your card. One more tap and it&rsquo;s saved next to their
+                credit cards, where they&rsquo;ll see it every time they pay.
               </p>
               <p>
                 <b>You stamp.</b> Next visit, your cashier scans the card with the shop phone. The stamp shows up on their
@@ -233,7 +233,7 @@ export default function LandingPage() {
                 every member sees it on their lock screen.
               </li>
               <li className="border-l-2 border-[var(--color-stamp)] pl-5">
-                <b className="text-[var(--color-paper)]">See who's coming back.</b> Members, stamps, rewards and your
+                <b className="text-[var(--color-paper)]">See who&rsquo;s coming back.</b> Members, stamps, rewards and your
                 repeat rate on one screen, in plain numbers.
               </li>
             </ul>
