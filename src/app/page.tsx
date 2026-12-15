@@ -383,6 +383,7 @@ export default function LandingPage() {
           <Logo size={24} />
           <span>Loyalty cards for local shops · Set up in person in central New Jersey</span>
           <Link href="/login" className="hover:text-[var(--color-ink)]">Owner sign in</Link>
+          <a href="mailto:hello@localboost.site" className="hover:text-[var(--color-ink)]">hello@localboost.site</a>
         </div>
       </footer>
     </div>
