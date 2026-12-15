@@ -36,6 +36,8 @@ export async function searchPlaces(query: string, lat?: number, lng?: number): P
   const body: Record<string, unknown> = { textQuery: query, maxResultCount: 6, regionCode: "US" };
   if (lat != null && lng != null && Number.isFinite(lat) && Number.isFinite(lng)) {
     body.locationBias = { circle: { center: { latitude: lat, longitude: lng }, radius: 15000 } };
+  } else {
+    body.locationBias = { circle: { center: { latitude: 40.49, longitude: -74.45 }, radius: 50000 } };
   }
   const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
     method: "POST",
@@ -84,10 +86,10 @@ interface OsmPlace {
 
 async function searchOpenStreetMap(query: string, lat?: number, lng?: number): Promise<PlaceResult[]> {
   const params = new URLSearchParams({ q: query, format: "jsonv2", limit: "6", countrycodes: "us", addressdetails: "1" });
-  if (lat != null && lng != null && Number.isFinite(lat) && Number.isFinite(lng)) {
-    params.set("viewbox", `${lng - 0.3},${lat + 0.3},${lng + 0.3},${lat - 0.3}`);
-    params.set("bounded", "0");
-  }
+  const cLat = lat != null && Number.isFinite(lat) ? lat : 40.49;
+  const cLng = lng != null && Number.isFinite(lng) ? lng : -74.45;
+  params.set("viewbox", `${cLng - 0.9},${cLat + 0.7},${cLng + 0.9},${cLat - 0.7}`);
+  params.set("bounded", "1");
   try {
     const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
       headers: { "User-Agent": "LocalBoost/1.0 (hello@localboost.site)" },
@@ -95,7 +97,12 @@ async function searchOpenStreetMap(query: string, lat?: number, lng?: number): P
     });
     if (!res.ok) return [];
     const data = (await res.json()) as OsmPlace[];
-    return data.filter((p) => p.name).map((p) => {
+    if (!data.length && params.get("bounded") === "1") {
+      params.set("bounded", "0");
+      const retry = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, { headers: { "User-Agent": "LocalBoost/1.0 (hello@localboost.site)" }, cache: "no-store" });
+      if (retry.ok) return ((await retry.json()) as OsmPlace[]).filter((p) => p.name).map((p) => ({ place_id: `osm-${p.place_id}`, name: p.name ?? "", address: p.display_name ?? null, category: p.type ? p.type.replace(/_/g, " ") : null, type: p.type ?? null, rating: null, review_count: null, lat: p.lat ? Number(p.lat) : null, lng: p.lon ? Number(p.lon) : null, photo_name: null }));
+    }
+      return data.filter((p) => p.name).map((p) => {
       const a = p.address ?? {};
       const city = a.city ?? a.town ?? a.village ?? a.hamlet ?? "";
       const street = [a.house_number, a.road].filter(Boolean).join(" ");
