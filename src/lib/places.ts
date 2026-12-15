@@ -2,7 +2,7 @@ import "server-only";
 
 // Google Places API (New). Env: GOOGLE_MAPS_API_KEY (Places API (New) enabled).
 export function placesConfigured() {
-  return Boolean(process.env.GOOGLE_MAPS_API_KEY);
+  return true; // OpenStreetMap fallback works even without a Google key
 }
 
 export interface PlaceResult {
@@ -32,6 +32,7 @@ interface RawPlace {
 }
 
 export async function searchPlaces(query: string, lat?: number, lng?: number): Promise<PlaceResult[]> {
+    if (!process.env.GOOGLE_MAPS_API_KEY) return searchOpenStreetMap(query, lat, lng);
   const body: Record<string, unknown> = { textQuery: query, maxResultCount: 6, regionCode: "US" };
   if (lat != null && lng != null && Number.isFinite(lat) && Number.isFinite(lng)) {
     body.locationBias = { circle: { center: { latitude: lat, longitude: lng }, radius: 15000 } };
@@ -49,9 +50,10 @@ export async function searchPlaces(query: string, lat?: number, lng?: number): P
   });
   if (!res.ok) {
     console.error("[places] search failed", res.status, await res.text().catch(() => ""));
-    return [];
+    return searchOpenStreetMap(query, lat, lng);
   }
   const data = (await res.json()) as { places?: RawPlace[] };
+  if (!data.places?.length) return searchOpenStreetMap(query, lat, lng);
   return (data.places ?? []).map((p) => ({
     place_id: p.id,
     name: p.displayName?.text ?? "",
@@ -64,4 +66,55 @@ export async function searchPlaces(query: string, lat?: number, lng?: number): P
     lng: p.location?.longitude ?? null,
     photo_name: p.photos?.[0]?.name ?? null,
   }));
+}
+
+
+// Free fallback so the demo dropdown always works, even before Google
+// Maps billing is verified. Data © OpenStreetMap contributors.
+interface OsmPlace {
+  place_id: number;
+  name?: string;
+  display_name?: string;
+  type?: string;
+  category?: string;
+  lat?: string;
+  lon?: string;
+  address?: Record<string, string>;
+}
+
+async function searchOpenStreetMap(query: string, lat?: number, lng?: number): Promise<PlaceResult[]> {
+  const params = new URLSearchParams({ q: query, format: "jsonv2", limit: "6", countrycodes: "us", addressdetails: "1" });
+  if (lat != null && lng != null && Number.isFinite(lat) && Number.isFinite(lng)) {
+    params.set("viewbox", `${lng - 0.3},${lat + 0.3},${lng + 0.3},${lat - 0.3}`);
+    params.set("bounded", "0");
+  }
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+      headers: { "User-Agent": "LocalBoost/1.0 (hello@localboost.site)" },
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as OsmPlace[];
+    return data.filter((p) => p.name).map((p) => {
+      const a = p.address ?? {};
+      const city = a.city ?? a.town ?? a.village ?? a.hamlet ?? "";
+      const street = [a.house_number, a.road].filter(Boolean).join(" ");
+      const address = [street, city, a.state].filter(Boolean).join(", ") || p.display_name || null;
+      return {
+        place_id: `osm-${p.place_id}`,
+        name: p.name ?? "",
+        address,
+        category: p.type ? p.type.replace(/_/g, " ") : null,
+        type: p.type ?? null,
+        rating: null,
+        review_count: null,
+        lat: p.lat ? Number(p.lat) : null,
+        lng: p.lon ? Number(p.lon) : null,
+        photo_name: null,
+      };
+    });
+  } catch (e) {
+    console.error("[places] osm fallback failed", e);
+    return [];
+  }
 }
