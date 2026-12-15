@@ -13,26 +13,19 @@ const PLANS: {
   highlight?: boolean;
 }[] = [
   {
-    id: "starter",
-    name: "Starter",
-    price: 99,
-    tagline: "For getting started",
-    features: ["1 location", "Website creation + hosting", "Review inbox", "AI reply drafts"],
-  },
-  {
-    id: "growth",
-    name: "Growth",
-    price: 199,
-    tagline: "For growing fast",
-    features: ["Everything in Starter", "Commission-free ordering", "Autopilot Google posts", "Competitor watch"],
+    id: "one_shop",
+    name: "One shop",
+    price: 20,
+    tagline: "One location",
+    features: ["Apple Wallet card", "Unlimited members", "Staff stamper", "Lock-screen offers", "Printed QR stand"],
     highlight: true,
   },
   {
-    id: "pro",
-    name: "Pro",
-    price: 299,
-    tagline: "For multiple spots",
-    features: ["Everything in Growth", "Up to 3 locations", "Review-request texts", "Menu concierge"],
+    id: "several",
+    name: "Several locations",
+    price: 35,
+    tagline: "Every location, one plan",
+    features: ["Everything in One shop", "Every location on one plan", "A stamper at each register"],
   },
 ];
 
@@ -78,7 +71,7 @@ export default function PlanSection({
       <div className="card p-4 mb-3 flex items-center gap-4">
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-          style={{ background: "rgba(217,45,32,0.08)" }}
+          style={{ background: "rgba(224,64,42,0.09)" }}
         >
           <CreditCard size={22} style={{ color: "var(--color-chili)" }} strokeWidth={2} />
         </div>

@@ -1,15 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #faf8f5;
-  --color-espresso: #1c1917;
-  --color-chili: #d92d20;
-  --color-chili-dark: #9e1b12;
-  --color-warm-gray: #78716c;
+  /* LocalBoost brand: paper, ink and one stamp red */
+  --color-paper: #ffffff;
+  --color-paper-deep: #f4f3f1;
+  --color-ink: #121110;
+  --color-stamp: #e0402a;
+  --color-stamp-dark: #b8301d;
+  --color-muted: #5f5a52;
+  --color-receipt: #ffffff;
+  /* aliases kept for the dashboard */
+  --color-cream: #f4f3f1;
+  --color-espresso: #121110;
+  --color-chili: #e0402a;
+  --color-chili-dark: #b8301d;
+  --color-warm-gray: #5f5a52;
   --color-card: #ffffff;
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont,
-    "SF Pro Text", "Inter", "Segoe UI", sans-serif;
-  --font-display: var(--font-fraunces), "Fraunces", Georgia, serif;
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+  --font-display: var(--font-bricolage), var(--font-geist-sans), sans-serif;
 }
 
 :root {
@@ -29,8 +38,7 @@ body {
 .card {
   background: var(--color-card);
   border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
-  border: 1px solid rgba(28, 25, 23, 0.06);
+  border: 1px solid rgba(26, 23, 18, 0.12);
 }
 
 /* iOS-style primary button — 48px touch target */
@@ -59,7 +67,7 @@ body {
   justify-content: center;
   min-height: 48px;
   padding: 0 24px;
-  background: rgba(194, 65, 12, 0.1);
+  background: rgba(224, 64, 42, 0.09);
   color: var(--color-chili);
   font-weight: 600;
   font-size: 16px;
@@ -99,62 +107,26 @@ body {
   color: var(--color-chili);
 }
 
-/* ---- 2026 motion system ---- */
-
 ::selection {
-  background: var(--color-chili);
+  background: var(--color-stamp);
   color: #fff;
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.animate-marquee {
-  animation: marquee 28s linear infinite;
+/* Receipt edge: zig-zag bottom */
+.receipt-edge {
+  --z: 10px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%;
 }
 
-@keyframes floaty {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-.animate-floaty {
-  animation: floaty 6s ease-in-out infinite;
-}
-.animate-floaty-slow {
-  animation: floaty 8s ease-in-out infinite;
-  animation-delay: 1.2s;
+/* Paper grain, drawn not downloaded */
+.grain {
+  background-image: radial-gradient(rgba(26, 23, 18, 0.05) 1px, transparent 1px);
+  background-size: 3px 3px;
 }
 
-@keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.55;
-    transform: scale(0.82);
-  }
-}
-.animate-pulse-dot {
-  animation: pulse-dot 2s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .animate-floaty,
-  .animate-floaty-slow,
-  .animate-pulse-dot {
-    animation: none;
-  }
+/* Printing the QR stand: hide app chrome, keep colors */
+@media print {
+  header, nav, .tab-bar { display: none !important; }
+  body { background: #fff !important; }
+  #stand { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

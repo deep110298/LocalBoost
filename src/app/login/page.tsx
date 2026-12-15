@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Loader2, MailCheck } from "lucide-react";
-import { ChiliLogo } from "@/components/chili-logo";
+import { LogoMark } from "@/components/logo";
 import { createClient } from "@/lib/supabase";
 
 // Map raw Supabase/API errors to human-friendly guidance.
@@ -74,13 +74,8 @@ function LoginForm() {
     <div className="min-h-screen flex flex-col" style={{ background: "var(--color-cream)" }}>
       <header className="px-5 py-4">
         <Link href="/" className="flex items-center gap-2">
-          <span
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-white"
-            style={{ background: "var(--color-chili)" }}
-          >
-            <ChiliLogo size={18} />
-          </span>
-          <span className="font-bold text-lg tracking-tight">LocalBoost</span>
+          <LogoMark size={30} />
+          <span className="font-semibold text-lg tracking-[-0.02em]">localboost</span>
         </Link>
       </header>
 
@@ -90,7 +85,7 @@ function LoginForm() {
             <div className="text-center py-4">
               <div
                 className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center"
-                style={{ background: "rgba(217,45,32,0.08)" }}
+                style={{ background: "rgba(224,64,42,0.09)" }}
               >
                 <MailCheck size={28} style={{ color: "var(--color-chili)" }} strokeWidth={1.75} />
               </div>

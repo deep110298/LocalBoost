@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChiliLogo } from "@/components/chili-logo";
+import { Logo } from "@/components/logo";
 
 export const metadata = {
   title: "Unsubscribed — LocalBoost",
@@ -10,7 +10,7 @@ export default function UnsubscribePage() {
   return (
     <main className="min-h-screen bg-white flex flex-col items-center justify-center px-6 text-center">
       <Link href="/" className="mb-8" aria-label="LocalBoost home">
-        <ChiliLogo className="h-10 w-auto" />
+        <Logo size={36} />
       </Link>
       <div className="w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center mb-6">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -26,7 +26,7 @@ export default function UnsubscribePage() {
       </p>
       <Link
         href="/"
-        className="bg-[#d92d20] text-white font-semibold px-6 py-3 rounded-xl hover:bg-[#b42318] transition-colors"
+        className="bg-[#e0402a] text-white font-semibold px-6 py-3 rounded-xl hover:bg-[#b8301d] transition-colors"
       >
         Back to LocalBoost
       </Link>

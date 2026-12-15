@@ -1,195 +1,106 @@
 import Link from "next/link";
-import {
-  Star,
-  MessageCircle,
-  TrendingUp,
-  CalendarCheck,
-  ChevronRight,
-  Sparkles,
-  ReceiptText,
-  PenLine,
-  Eye,
-  Store,
-} from "lucide-react";
-import { createServerSupabase } from "@/lib/supabase-server";
+import { ScanLine, QrCode, Users, Gift, Repeat, ChevronRight, Palette, Share2 } from "lucide-react";
+import { getShop } from "@/lib/shop";
+import { appUrl } from "@/lib/loyalty";
+import { appleConfigured } from "@/lib/apple-pass";
 
-export default async function DashboardPage() {
-  // Nudge first-run owners to set their business name — new accounts go
-  // live as "My business" until they change it in Settings.
-  let needsName = false;
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (user) {
-    const { data: business } = await supabase
-      .from("businesses")
-      .select("name")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .single();
-    needsName = !business?.name || business.name === "My business";
-  }
+export const dynamic = "force-dynamic";
+
+function daysAgoIso(days: number): string {
+  return new Date(Date.now() - days * 86_400_000).toISOString();
+}
+
+export default async function DashboardHome() {
+  const { supabase, shop, program } = await getShop();
+  const since30 = daysAgoIso(30);
+
+  const [{ count: members }, { data: recent }, { data: passStats }] = await Promise.all([
+    supabase.from("passes").select("id", { count: "exact", head: true }).eq("business_id", shop.id),
+    supabase
+      .from("stamp_events")
+      .select("kind, created_at, pass_id")
+      .eq("business_id", shop.id)
+      .gte("created_at", since30)
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    supabase.from("passes").select("total_stamps").eq("business_id", shop.id).limit(5000),
+  ]);
+
+  const events = recent ?? [];
+  const joins30 = events.filter((e) => e.kind === "join").length;
+  const stamps30 = events.filter((e) => e.kind === "stamp").length;
+  const rewards30 = events.filter((e) => e.kind === "redeem").length;
+  const total = passStats?.length ?? 0;
+  const returning = (passStats ?? []).filter((p) => p.total_stamps >= 2).length;
+  const repeatRate = total ? Math.round((returning / total) * 100) : 0;
+  const joinLink = `${appUrl()}/j/${shop.slug}`;
+  const needsSetup = shop.name === "My business";
 
   return (
     <div>
-      {/* Greeting */}
-      <h1 className="text-[28px] font-bold tracking-tight mb-1">
-        Good afternoon
-      </h1>
-      <p className="text-[15px] text-stone-500 mb-6">
-        Here&apos;s how your business looks online today.
-      </p>
+      <h1 className="text-[28px] font-bold tracking-tight mb-1">{shop.name}</h1>
+      <p className="text-[15px] text-stone-500 mb-6">Your loyalty card, last 30 days.</p>
 
-      {needsName && (
+      {needsSetup && (
         <Link
-          href="/dashboard/settings"
+          href="/dashboard/card"
           className="flex items-center gap-3 rounded-2xl px-4 py-3.5 mb-5 bg-white border-2"
           style={{ borderColor: "var(--color-chili)" }}
         >
-          <span
-            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-            style={{ background: "rgba(217,45,32,0.08)" }}
-          >
-            <Store size={20} style={{ color: "var(--color-chili)" }} strokeWidth={2} />
+          <Palette size={22} style={{ color: "var(--color-chili)" }} />
+          <span className="flex-1">
+            <span className="block text-[15px] font-semibold">Design your card</span>
+            <span className="block text-[13px] text-stone-500">Add your shop name, reward and colors.</span>
           </span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-[15px] font-semibold">
-              What&apos;s your business called?
-            </span>
-            <span className="block text-[13px] text-stone-500">
-              Your website is live as “My business” — set your real name.
-            </span>
-          </span>
-          <ChevronRight size={20} className="text-stone-300 shrink-0" />
+          <ChevronRight size={20} className="text-stone-300" />
         </Link>
       )}
 
-      {/* Visibility score hero card */}
-      <div className="card p-6 mb-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-[13px] font-medium text-stone-500 uppercase tracking-wide mb-1">
-              Visibility score
-            </div>
-            <div className="text-[44px] font-bold leading-none tracking-tight">
-              —
-            </div>
-            <p className="text-[14px] text-stone-500 mt-2 max-w-[220px]">
-              Connect Google to see your score and what&apos;s holding it back.
-            </p>
-          </div>
-          <div
-            className="w-[88px] h-[88px] rounded-full flex items-center justify-center shrink-0"
-            style={{ background: "rgba(217,45,32,0.08)" }}
-          >
-            <Sparkles size={36} style={{ color: "var(--color-chili)" }} strokeWidth={1.75} />
-          </div>
-        </div>
-        <Link href="/dashboard/settings" className="btn-primary w-full mt-5">
-          Connect Google Business
-        </Link>
-      </div>
+      <Link href="/dashboard/stamp" className="btn-primary w-full mb-4 gap-2">
+        <ScanLine size={20} /> Open stamper
+      </Link>
 
-      {/* Quick stats */}
       <div className="grid grid-cols-2 gap-3 mb-6">
         {[
-          { icon: MessageCircle, label: "Reviews waiting", value: "—" },
-          { icon: Star, label: "Avg. rating", value: "—" },
-          { icon: CalendarCheck, label: "Posts this month", value: "—" },
-          { icon: TrendingUp, label: "Views trend", value: "—" },
+          { icon: Users, label: "Members", value: members ?? 0, sub: `+${joins30} this month` },
+          { icon: ScanLine, label: "Stamps given", value: stamps30, sub: "last 30 days" },
+          { icon: Gift, label: "Rewards redeemed", value: rewards30, sub: "last 30 days" },
+          { icon: Repeat, label: "Came back", value: `${repeatRate}%`, sub: "of members, 2+ visits" },
         ].map((s) => (
           <div key={s.label} className="card p-4">
-            <s.icon size={20} className="text-stone-400 mb-2" strokeWidth={2} />
-            <div className="text-[22px] font-bold tracking-tight">{s.value}</div>
-            <div className="text-[13px] text-stone-500">{s.label}</div>
+            <s.icon size={20} className="text-stone-400 mb-2" />
+            <div className="text-[24px] font-bold tracking-tight">{s.value}</div>
+            <div className="text-[13px] text-stone-600">{s.label}</div>
+            <div className="text-[12px] text-stone-400">{s.sub}</div>
           </div>
         ))}
       </div>
 
-      {/* Next steps */}
-      <h2 className="text-[17px] font-semibold mb-3">Get set up</h2>
+      <h2 className="text-[17px] font-semibold mb-3">Get customers joining</h2>
       <div className="card divide-y divide-stone-100 mb-6">
-        {[
-          {
-            title: "Connect Google Business",
-            desc: "Sync reviews and post updates",
-            href: "/dashboard/settings",
-          },
-          {
-            title: "Add your menu",
-            desc: "It goes live on your website instantly",
-            href: "/dashboard/menu",
-          },
-          {
-            title: "Review your first AI reply",
-            desc: "Approve it with one tap",
-            href: "/dashboard/reviews",
-          },
-        ].map((step, i) => (
-          <Link
-            key={step.title}
-            href={step.href}
-            className="flex items-center gap-4 p-4 min-h-[68px] active:bg-stone-50"
-          >
-            <span
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[15px] font-bold text-white shrink-0"
-              style={{ background: "var(--color-chili)" }}
-            >
-              {i + 1}
-            </span>
-            <span className="flex-1">
-              <span className="block text-[16px] font-medium">{step.title}</span>
-              <span className="block text-[14px] text-stone-500">{step.desc}</span>
-            </span>
-            <ChevronRight size={20} className="text-stone-300 shrink-0" />
-          </Link>
-        ))}
+        <Link href="/dashboard/qr" className="flex items-center gap-4 p-4 min-h-[68px]">
+          <QrCode size={22} style={{ color: "var(--color-chili)" }} />
+          <span className="flex-1">
+            <span className="block text-[16px] font-medium">Print your QR stand</span>
+            <span className="block text-[14px] text-stone-500">Put it next to the register</span>
+          </span>
+          <ChevronRight size={20} className="text-stone-300" />
+        </Link>
+        <div className="flex items-center gap-4 p-4 min-h-[68px]">
+          <Share2 size={22} style={{ color: "var(--color-chili)" }} />
+          <span className="flex-1 min-w-0">
+            <span className="block text-[16px] font-medium">Join link</span>
+            <a href={joinLink} className="block text-[14px] text-stone-500 truncate underline">{joinLink}</a>
+          </span>
+        </div>
       </div>
 
-      {/* Marketing */}
-      <h2 className="text-[17px] font-semibold mb-3">Marketing</h2>
-      <div className="card divide-y divide-stone-100">
-        {[
-          {
-            icon: ReceiptText,
-            title: "Today's orders",
-            desc: "See what's coming in from your website",
-            href: "/dashboard/orders",
-          },
-          {
-            icon: PenLine,
-            title: "Google posts",
-            desc: "Keep your profile fresh on autopilot",
-            href: "/dashboard/posts",
-          },
-          {
-            icon: Eye,
-            title: "Competitor watch",
-            desc: "See how you stack up nearby",
-            href: "/dashboard/competitors",
-          },
-        ].map((row) => (
-          <Link
-            key={row.title}
-            href={row.href}
-            className="flex items-center gap-4 p-4 min-h-[68px] active:bg-stone-50"
-          >
-            <span
-              className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: "rgba(217,45,32,0.08)" }}
-            >
-              <row.icon size={20} style={{ color: "var(--color-chili)" }} strokeWidth={2} />
-            </span>
-            <span className="flex-1">
-              <span className="block text-[16px] font-medium">{row.title}</span>
-              <span className="block text-[14px] text-stone-500">{row.desc}</span>
-            </span>
-            <ChevronRight size={20} className="text-stone-300 shrink-0" />
-          </Link>
-        ))}
-      </div>
+      {!appleConfigured() && (
+        <p className="text-[13px] text-stone-500 card p-4">
+          Apple Wallet signing isn&apos;t switched on yet, so iPhones get the web card for now.
+          Program: {program.stamps_required} stamps for {program.reward}.
+        </p>
+      )}
     </div>
   );
 }
