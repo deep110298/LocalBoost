@@ -9,11 +9,14 @@ export default function JoinForm({
   slug,
   askName,
   platform,
+  walletReady,
 }: {
   slug: string;
   askName: boolean;
   platform: "apple" | "android" | "other";
+  walletReady: boolean;
 }) {
+  const toWallet = platform === "apple" && walletReady;
   const [busy, setBusy] = useState(false);
   return (
     <form
@@ -43,7 +46,7 @@ export default function JoinForm({
         className="h-[52px] rounded-[14px] bg-black text-white text-[17px] font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition"
       >
         {busy ? <Loader2 size={20} className="animate-spin" /> : <WalletGlyph />}
-        {busy ? "Opening Wallet…" : platform === "apple" ? "Add to Apple Wallet" : "Get my card"}
+        {busy ? (toWallet ? "Opening Wallet…" : "Getting your card…") : toWallet ? "Add to Apple Wallet" : "Get my card"}
       </button>
     </form>
   );
