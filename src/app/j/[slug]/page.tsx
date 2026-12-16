@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { publicSupabase } from "@/lib/supabase-public";
 import { platformOf, type PublicProgram } from "@/lib/loyalty";
+import { appleConfigured } from "@/lib/apple-pass";
 import { WalletCard } from "@/components/wallet-card";
 import JoinForm from "./join-form";
 
@@ -54,7 +55,7 @@ export default async function JoinPage({
       {error ? (
         <p className="mt-4 text-[14px] text-red-700">Something went wrong. Please try again.</p>
       ) : null}
-      <JoinForm slug={slug} askName={program.ask_name} platform={platform} />
+      <JoinForm slug={slug} askName={program.ask_name} platform={platform} walletReady={appleConfigured()} />
       <p className="mt-6 text-[12px] text-stone-400 text-center max-w-[300px]">
         We only keep the first name you enter and your stamp count, for this shop&apos;s rewards.
       </p>
